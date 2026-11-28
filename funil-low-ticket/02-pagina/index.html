@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quanto Sobra? — o lucro de verdade de quem vive de rodar</title>
+<meta name="description" content="Planilha para motorista de app, entregador e freteiro: desconta combustível, desgaste, seguro, IPVA e depreciação e mostra quanto sobra de verdade.">
+<meta property="og:title" content="Quanto Sobra? — o app mostra uma coisa, seu bolso mostra outra">
+<meta property="og:description" content="Descubra seu lucro real por dia, por hora e por km. 30 segundos por dia.">
+<meta property="og:image" content="img/capa-produto.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+
+<script>
+/* ============================================================
+   CONFIGURAÇÃO — só mexa aqui (3 itens)
+   ============================================================ */
+window.CONFIG = {
+  // 1) Link do checkout da Hotmart (Produtos > seu produto > Links > "Página de pagamento")
+  CHECKOUT_URL: "https://pay.hotmart.com/COLE_SEU_CODIGO_AQUI",
+  // 2) ID do Pixel da Meta (só os números). Deixe "" se ainda não tiver.
+  PIXEL_ID: "",
+  // 3) Vídeo de demonstração (opcional). Cole o link do YouTube (pode ser "não listado").
+  VIDEO_YOUTUBE: "",
+  PRECO: "27"
+};
+</script>
+
+<!-- Pixel da Meta (liga sozinho quando PIXEL_ID estiver preenchido) -->
+<script>
+if (window.CONFIG.PIXEL_ID) {
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+  document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', window.CONFIG.PIXEL_ID);
+  fbq('track', 'PageView');
+  fbq('track', 'ViewContent', {content_name: 'Quanto Sobra', value: Number(window.CONFIG.PRECO), currency: 'BRL'});
+}
+</script>
+
+<style>
+:root{
+  --verde:#14532d; --verde-2:#166534; --verde-claro:#dcfce7;
+  --amarelo:#facc15; --amarelo-claro:#fef3c7;
+  --tinta:#111827; --cinza:#4b5563; --linha:#e5e7eb; --fundo:#ffffff; --fundo-2:#f8faf8;
+  --vermelho:#dc2626;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--tinta);background:var(--fundo);line-height:1.5;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.topo{background:var(--verde);color:#fff;text-align:center;font-size:14px;font-weight:600;padding:10px 16px}
+.topo b{color:var(--amarelo)}
+header.hero{padding:36px 0 8px;text-align:center}
+.selo{display:inline-block;background:var(--amarelo-claro);color:#854d0e;font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px;letter-spacing:.02em}
+h1{font-size:clamp(28px,6.4vw,46px);line-height:1.1;margin:16px 0 12px;font-weight:900;letter-spacing:-.02em}
+h1 .risco{background:linear-gradient(transparent 60%,var(--amarelo) 60%)}
+.sub{font-size:clamp(17px,3.6vw,20px);color:var(--cinza);margin:0 auto 22px;max-width:620px}
+.demo{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--linha);box-shadow:0 18px 40px -18px rgba(20,83,45,.45);background:#fff}
+.demo .rotulo{position:absolute;bottom:10px;right:10px;background:var(--vermelho);color:#fff;font-weight:800;font-size:12px;padding:4px 8px;border-radius:6px}
+.video{aspect-ratio:16/9;width:100%;border:0}
+.cta{display:block;width:100%;max-width:520px;margin:22px auto 8px;background:var(--amarelo);color:var(--tinta);text-decoration:none;text-align:center;font-weight:900;font-size:20px;padding:18px 20px;border-radius:12px;box-shadow:0 6px 0 #ca8a04;transition:transform .08s}
+.cta:active{transform:translateY(3px);box-shadow:0 3px 0 #ca8a04}
+.cta small{display:block;font-weight:600;font-size:13px;margin-top:2px}
+.seguro{text-align:center;font-size:13px;color:var(--cinza)}
+section{padding:44px 0}
+section.alt{background:var(--fundo-2);border-top:1px solid var(--linha);border-bottom:1px solid var(--linha)}
+h2{font-size:clamp(24px,5vw,34px);line-height:1.15;margin:0 0 14px;font-weight:900;letter-spacing:-.01em}
+.lead{font-size:18px;color:var(--cinza);margin:0 0 20px}
+/* calculadora */
+.calc{background:#fff;border:2px solid var(--verde);border-radius:14px;padding:18px}
+.calc label{display:block;font-weight:600;font-size:15px;margin:10px 0 4px}
+.calc input{width:100%;font:inherit;font-size:20px;font-weight:800;padding:12px;border:1px solid #d1d5db;border-radius:10px;background:var(--amarelo-claro)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.res{margin-top:16px;border-radius:12px;background:var(--verde);color:#fff;padding:16px}
+.res .linha{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:3px 0;border-bottom:1px dashed rgba(255,255,255,.2)}
+.res .linha:last-of-type{border:0}
+.res .grande{font-size:34px;font-weight:900;color:var(--amarelo);line-height:1.1;margin-top:8px}
+.res .obs{font-size:13px;opacity:.85;margin-top:6px}
+/* cards */
+.cards{display:grid;gap:16px}
+.card{background:#fff;border:1px solid var(--linha);border-radius:14px;overflow:hidden}
+.card img{border-bottom:1px solid var(--linha)}
+.card div{padding:14px 16px}
+.card h3{margin:0 0 4px;font-size:19px}
+.card p{margin:0;color:var(--cinza)}
+.lista{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.lista li{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:14px 16px 14px 52px;position:relative;font-size:17px}
+.lista li::before{content:"✓";position:absolute;left:16px;top:13px;width:24px;height:24px;border-radius:50%;background:var(--verde);color:#fff;font-weight:900;display:grid;place-items:center;font-size:14px}
+.preco{text-align:center;background:#fff;border:2px dashed var(--verde);border-radius:16px;padding:24px 16px}
+.preco .por{font-size:56px;font-weight:900;line-height:1;margin:6px 0}
+.preco .por small{font-size:22px}
+.garantia{display:flex;gap:14px;align-items:center;background:var(--verde-claro);border-radius:14px;padding:16px;margin-top:20px}
+.garantia .n{flex:0 0 auto;width:64px;height:64px;border-radius:50%;background:var(--verde);color:#fff;display:grid;place-items:center;font-weight:900;font-size:22px;text-align:center;line-height:1}
+.garantia .n small{font-size:10px;display:block}
+details{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+summary{font-weight:800;cursor:pointer;font-size:17px}
+details p{color:var(--cinza);margin:8px 0 0}
+footer{padding:30px 0 90px;text-align:center;font-size:12px;color:var(--cinza)}
+.flutuante{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--linha);display:none;z-index:10}
+.flutuante a{margin:0 auto;font-size:17px;padding:14px}
+@media (min-width:720px){.cards{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<div class="topo">Para <b>motorista de app</b>, <b>entregador</b> e <b>freteiro</b></div>
+
+<header class="hero wrap">
+  <span class="selo">PLANILHA • FUNCIONA NO CELULAR</span>
+  <h1>O app diz que você ganhou R$ 300 hoje.<br><span class="risco">Quanto sobrou de verdade?</span></h1>
+  <p class="sub">A planilha <b>Quanto Sobra?</b> desconta combustível, desgaste do carro, seguro, IPVA e depreciação e mostra seu <b>lucro real</b> por dia, por hora e por km. Você só anota 30 segundos por dia.</p>
+
+  <div class="demo" id="demo">
+    <span class="rotulo">EXEMPLO DA PLANILHA</span>
+    <picture><source media="(max-width:640px)" srcset="img/print-painel-choque.png"><img src="img/print-painel.png" alt="Painel da planilha: o app mostrou R$ 7.275, sobrou de verdade R$ 2.318" width="1519" height="979"></picture>
+  </div>
+
+  <a class="cta js-checkout" href="#">QUERO SABER QUANTO SOBRA<small>por apenas R$ <span class="js-preco">27</span> • acesso na hora</small></a>
+  <p class="seguro">Pagamento único • Pix ou cartão • Garantia de 7 dias</p>
+</header>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>Faça o teste agora (grátis)</h2>
+    <p class="lead">Coloque os números de um dia seu. Leva 20 segundos.</p>
+    <div class="calc" id="calc">
+      <label for="fat">Quanto o app mostrou que você ganhou no dia (R$)</label>
+      <input id="fat" type="number" inputmode="decimal" value="300">
+      <div class="grid2">
+        <div><label for="km">Km rodados no dia</label><input id="km" type="number" inputmode="decimal" value="200"></div>
+        <div><label for="cons">Seu carro faz (km/l)</label><input id="cons" type="number" inputmode="decimal" value="11"></div>
+      </div>
+      <label for="gas">Preço da gasolina (R$/litro)</label>
+      <input id="gas" type="number" inputmode="decimal" step="0.01" value="6.29">
+      <div class="res" aria-live="polite">
+        <div class="linha"><span>Combustível</span><b id="r-comb">–</b></div>
+        <div class="linha"><span>Desgaste (pneu, óleo, freio...)</span><b id="r-desg">–</b></div>
+        <div class="linha"><span>Seguro, IPVA, depreciação do dia</span><b id="r-fixo">–</b></div>
+        <div class="grande" id="r-sobra">–</div>
+        <div class="obs" id="r-obs"></div>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:18px">Esse teste usa médias. A planilha faz a conta com <b>os seus</b> custos, todo dia, e mostra a soma do mês.</p>
+    <a class="cta js-checkout" href="#">QUERO A PLANILHA COMPLETA<small>R$ <span class="js-preco">27</span> • pagamento único</small></a>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>O que tem dentro</h2>
+    <div class="cards">
+      <div class="card"><img src="img/print-painel.png" alt="Painel" loading="lazy"><div><h3>Painel do mês</h3><p>O app mostrou x o que sobrou. Lucro por hora, por km e quanto falta para sua meta.</p></div></div>
+      <div class="card"><img src="img/print-vale-a-pena.png" alt="Calculadora Vale a Pena" loading="lazy"><div><h3>Vale a pena?</h3><p>Antes de aceitar a corrida ou o frete: a planilha diz se compensa e quanto cobrar.</p></div></div>
+      <div class="card"><img src="img/print-diario.png" alt="Diário" loading="lazy"><div><h3>Diário de 30 segundos</h3><p>Data, app, quanto ganhou, km e horas. O resto ela calcula sozinha.</p></div></div>
+      <div class="card"><img src="img/print-configurar.png" alt="Configuração" loading="lazy"><div><h3>Seus custos escondidos</h3><p>Óleo, pneu, freio, seguro, IPVA, parcela e o quanto o carro desvaloriza por mês.</p></div></div>
+    </div>
+    <div class="garantia" style="background:var(--amarelo-claro)">
+      <div class="n" style="background:var(--amarelo);color:var(--tinta)">+1<small>BÔNUS</small></div>
+      <div><b>Bônus: planilha Manutenção em Dia.</b> Coloque o km do carro e ela avisa o que está vencendo (óleo, pneu, freio, correia...) e quanto separar para as próximas trocas.</div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>Na primeira semana você vai descobrir:</h2>
+    <ul class="lista">
+      <li><b>Qual app paga melhor por hora</b> de verdade (quase nunca é o que você acha).</li>
+      <li><b>Quanto custa cada km</b> que você roda, inclusive rodando vazio.</li>
+      <li><b>Qual é o seu valor mínimo</b> para aceitar corrida, entrega ou frete sem pagar para trabalhar.</li>
+      <li><b>Quantos dias faltam</b> para bater a sua meta do mês.</li>
+      <li>Se vale mais a pena <b>trocar de carro, de app ou de horário</b>.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="preco">
+      <div>Tudo isso por</div>
+      <div class="por"><small>R$</small> <span class="js-preco">27</span></div>
+      <div>pagamento único • sem mensalidade</div>
+      <a class="cta js-checkout" href="#">QUERO MINHA PLANILHA AGORA<small>acesso imediato no seu e-mail</small></a>
+      <p class="seguro">Menos do que duas corridas. Funciona no Excel, Google Planilhas e celular.</p>
+    </div>
+    <div class="garantia">
+      <div class="n">7<small>DIAS</small></div>
+      <div><b>Garantia incondicional de 7 dias.</b> Não gostou? Pede o reembolso pela própria Hotmart e recebe 100% de volta. Sem pergunta.</div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>Perguntas</h2>
+    <details><summary>Funciona no celular?</summary><p>Sim. Você abre no Google Planilhas (grátis) no celular ou no computador. Também funciona no Excel e no LibreOffice.</p></details>
+    <details><summary>Preciso saber mexer em Excel?</summary><p>Não. Você só preenche as células amarelas. Todas as contas já estão prontas. Tem uma aba "Comece Aqui" explicando em 3 passos.</p></details>
+    <details><summary>Serve para moto e para frete?</summary><p>Serve. Você coloca o consumo e os custos do seu veículo, seja carro, moto, Fiorino, van ou caminhão. Tem uma calculadora só para preço de frete e mudança.</p></details>
+    <details><summary>Como eu recebo?</summary><p>Logo depois do pagamento a Hotmart manda um e-mail com o acesso para baixar a planilha. No Pix é na hora.</p></details>
+    <details><summary>É assinatura?</summary><p>Não. Você paga uma vez só e usa para sempre.</p></details>
+    <details><summary>E se eu não gostar?</summary><p>Você tem 7 dias de garantia. Pede o reembolso pela Hotmart e recebe todo o valor de volta.</p></details>
+  </div>
+</section>
+
+<footer class="wrap">
+  <p>Quanto Sobra? é um produto digital (planilha). A compra é processada pela Hotmart.<br>
+  Os valores da calculadora e dos exemplos são ilustrativos e usam médias; seu resultado depende dos seus números.<br>
+  Este site não é afiliado à Uber, 99, iFood, Meta ou qualquer outra empresa citada.</p>
+</footer>
+
+<div class="flutuante" id="flutuante"><a class="cta js-checkout" href="#">QUERO POR R$ <span class="js-preco">27</span></a></div>
+
+<script>
+(function(){
+  var C = window.CONFIG;
+  // Link do checkout + repassa UTMs do anúncio para a Hotmart (rastreio)
+  var qs = location.search ? location.search.slice(1) : "";
+  var url = C.CHECKOUT_URL + (qs ? (C.CHECKOUT_URL.indexOf("?") > -1 ? "&" : "?") + qs : "");
+  document.querySelectorAll(".js-checkout").forEach(function(a){
+    a.href = url;
+    a.addEventListener("click", function(){ if (window.fbq) fbq("trackCustom", "CliqueComprar"); });
+  });
+  document.querySelectorAll(".js-preco").forEach(function(s){ s.textContent = C.PRECO; });
+
+  // Vídeo de demonstração (se configurado)
+  if (C.VIDEO_YOUTUBE) {
+    var m = C.VIDEO_YOUTUBE.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
+    if (m) {
+      document.getElementById("demo").innerHTML =
+        '<iframe class="video" src="https://www.youtube.com/embed/' + m[1] + '?rel=0&modestbranding=1" title="Demonstração" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+    }
+  }
+
+  // Calculadora
+  var MANUT_KM = 0.14, FIXO_DIA = 39.46; // médias da planilha (aba Configurar)
+  var brl = function(v){ return v.toLocaleString("pt-BR", {style:"currency", currency:"BRL"}); };
+  function calc(){
+    var n = function(id){ return parseFloat(String(document.getElementById(id).value).replace(",", ".")) || 0; };
+    var fat = n("fat"), km = n("km"), cons = n("cons") || 1, gas = n("gas");
+    var comb = km / cons * gas, desg = km * MANUT_KM, sobra = fat - comb - desg - FIXO_DIA;
+    document.getElementById("r-comb").textContent = "− " + brl(comb);
+    document.getElementById("r-desg").textContent = "− " + brl(desg);
+    document.getElementById("r-fixo").textContent = "− " + brl(FIXO_DIA);
+    document.getElementById("r-sobra").textContent = "Sobrou: " + brl(sobra);
+    var pct = fat > 0 ? Math.round(sobra / fat * 100) : 0;
+    document.getElementById("r-obs").textContent = fat > 0
+      ? "De cada R$ 100 que o app mostrou, ficaram " + brl(Math.max(sobra,0) / fat * 100) + " no seu bolso (" + pct + "%)."
+      : "";
+  }
+  ["fat","km","cons","gas"].forEach(function(id){ document.getElementById(id).addEventListener("input", calc); });
+  calc();
+
+  // Botão fixo no celular depois do primeiro botão
+  var fl = document.getElementById("flutuante");
+  window.addEventListener("scroll", function(){ fl.style.display = window.scrollY > 700 ? "block" : "none"; }, {passive:true});
+})();
+</script>
+</body>
+</html>

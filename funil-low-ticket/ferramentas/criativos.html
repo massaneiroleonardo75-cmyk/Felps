@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Criativos Quanto Sobra</title>
+<style>
+@font-face{font-family:Inter;src:local("Inter")}
+:root{--verde:#14532d;--verde2:#166534;--vc:#dcfce7;--am:#facc15;--amc:#fef3c7;--tinta:#111827;--cinza:#4b5563;--verm:#dc2626}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:var(--h);overflow:hidden;font-family:Inter,sans-serif;color:var(--tinta);-webkit-font-smoothing:antialiased}
+.c{width:1080px;height:var(--h);display:none;flex-direction:column;justify-content:center;padding:80px 72px;position:relative;overflow:hidden}
+.c.on{display:flex}
+.marca{position:absolute;bottom:44px;left:72px;right:72px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:30px}
+.marca .logo{display:flex;align-items:center;gap:12px}
+.marca .logo i{width:42px;height:42px;border-radius:10px;background:var(--am);display:grid;place-items:center;font-style:normal;color:var(--tinta);font-weight:900}
+.marca .btn{background:var(--am);color:var(--tinta);padding:14px 24px;border-radius:12px;font-size:28px}
+.t1{font-size:84px;font-weight:900;line-height:1.02;letter-spacing:-.03em}
+.t2{font-size:52px;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.t3{font-size:38px;font-weight:600;line-height:1.25}
+.hl{background:linear-gradient(transparent 58%,var(--am) 58%)}
+.ex{font-size:22px;opacity:.7;margin-top:14px}
+/* 1 notícia */
+.news{background:#fff}
+.news .tarja{background:var(--verm);color:#fff;font-weight:900;font-size:36px;padding:14px 26px;display:inline-block;letter-spacing:.06em;margin-bottom:34px;align-self:flex-start}
+.news .rodape{background:var(--tinta);color:#fff;font-size:34px;font-weight:700;padding:18px 26px;margin-top:40px}
+.news .rodape b{color:var(--am)}
+/* 2 errado x certo */
+.ec{background:#fff;gap:28px}
+.ec .bloco{border-radius:24px;padding:36px 40px}
+.ec .err{background:#fee2e2;border:4px solid var(--verm)}
+.ec .cer{background:var(--vc);border:4px solid var(--verde2)}
+.ec .tag{font-size:34px;font-weight:900;margin-bottom:12px}
+.ec .err .tag{color:var(--verm)} .ec .cer .tag{color:var(--verde)}
+/* 3 dialogo mental */
+.dm{background:#0f172a;color:#fff;gap:26px}
+.bal{background:#fff;color:var(--tinta);border-radius:40px;padding:26px 36px;font-size:44px;font-weight:700;max-width:820px;position:relative;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.bal:nth-child(even){align-self:flex-end}
+.bal.final{background:var(--am);font-weight:900}
+/* 4 checklist */
+.ck{background:var(--verde);color:#fff}
+.tab{width:100%;border-collapse:collapse;margin-top:36px;font-size:36px;background:#fff;color:var(--tinta);border-radius:20px;overflow:hidden}
+.tab th{background:var(--tinta);color:#fff;padding:20px;font-size:32px}
+.tab td{padding:18px 20px;border-bottom:2px solid #e5e7eb;font-weight:600}
+.tab td.s{text-align:center;font-size:44px;font-weight:900;width:180px}
+.ok{color:var(--verde2)} .no{color:var(--verm)}
+/* 5 exagero */
+.exa{background:var(--am);text-align:center;align-items:center}
+.exa .num{font-size:300px;font-weight:900;letter-spacing:-.06em;line-height:.9;color:var(--verde);margin:10px 0 50px}
+.exa .num small{font-size:110px;display:inline-block;margin-right:18px;vertical-align:top;margin-top:40px}
+/* 6 leia legenda */
+.leg{background:var(--tinta);color:#fff;text-align:center;align-items:center}
+.leg .seta{font-size:200px;line-height:1;margin-top:30px;color:var(--am)}
+/* 7 ache a diferença */
+.dif{background:#f1f5f9;gap:30px}
+.recibos{display:flex;gap:30px}
+.rec{flex:1;background:#fff;border-radius:20px;padding:34px 30px;box-shadow:0 14px 30px -12px rgba(0,0,0,.25);font-family:"DejaVu Sans Mono",monospace}
+.rec h4{font-size:30px;margin-bottom:18px;font-family:Inter}
+.rec .l{display:flex;justify-content:space-between;font-size:26px;padding:6px 0;border-bottom:2px dashed #e5e7eb}
+.rec .tot{font-size:60px;font-weight:900;margin-top:16px;font-family:Inter}
+/* 8 numero */
+.num8{background:#fff;align-items:flex-start}
+.bar{display:flex;height:120px;width:100%;border-radius:18px;overflow:hidden;margin:40px 0 18px;font-weight:900;font-size:30px;color:#fff}
+.bar div{display:grid;place-items:center;font-size:24px;text-align:center;line-height:1.1}
+/* 9 quadrinho */
+.hq{background:#fff;padding:60px}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:22px;flex:1;margin-bottom:90px}
+.q{border:6px solid var(--tinta);border-radius:12px;padding:28px;display:flex;flex-direction:column;justify-content:space-between;background:#fffbeb}
+.q .fala{background:#fff;border:4px solid var(--tinta);border-radius:30px;padding:18px 22px;font-size:36px;font-weight:800}
+.q .pers{font-size:120px;text-align:center;line-height:1}
+/* 10 vale a pena */
+.vp{background:var(--verde);color:#fff}
+.app{background:#fff;color:var(--tinta);border-radius:34px;padding:40px;margin-top:40px;box-shadow:0 24px 50px -20px rgba(0,0,0,.5)}
+.app .lin{display:flex;justify-content:space-between;font-size:36px;padding:10px 0;border-bottom:2px solid #f1f5f9}
+.app .ver{margin-top:24px;background:#fecaca;color:#991b1b;font-weight:900;font-size:56px;text-align:center;border-radius:18px;padding:18px}
+/* capa produto */
+.capa{background:linear-gradient(160deg,#14532d,#052e16);color:#fff;text-align:center;align-items:center;padding:56px 64px;justify-content:flex-start}
+.capa .tit{font-size:128px;font-weight:900;letter-spacing:-.05em;line-height:.95;color:var(--am)}
+.capa img{width:100%;height:470px;object-fit:cover;object-position:top left;border-radius:18px;margin-top:34px;box-shadow:0 30px 60px -20px rgba(0,0,0,.7);transform:rotate(-2deg)}
+</style>
+</head>
+<body>
+
+<!-- 1 NOTÍCIA -->
+<div class="c news" id="c1">
+  <div class="tarja">PLANTÃO DO MOTORISTA</div>
+  <div class="t1">Motorista faz a conta e descobre: o app mostrou <span class="hl">R$&nbsp;7.275</span> no mês. Sobraram <span class="hl">R$&nbsp;2.318</span>.</div>
+  <div class="rodape">Combustível, desgaste, IPVA e depreciação comeram <b>68%</b> do que ele achava que era lucro.</div>
+  <div class="ex">*Exemplo calculado na planilha Quanto Sobra? com custos médios.</div>
+  <div class="marca"><span class="logo"><i>?</i>Quanto Sobra?</span><span class="btn">Faça a sua conta →</span></div>
+</div>
+
+<!-- 2 ERRADO x CERTO -->
+<div class="c ec" id="c2">
+  <div class="t2">Motorista, você está olhando o número errado.</div>
+  <div class="bloco err"><div class="tag">✗ JEITO ERRADO</div><div class="t3">Olhar o saldo do app e achar que ganhou R$ 300 hoje.</div></div>
+  <div class="bloco cer"><div class="tag">✓ JEITO CERTO</div><div class="t3">Tirar combustível, pneu, óleo, seguro, IPVA e o quanto o carro desvaloriza. <b>Aí sim: quanto sobrou?</b></div></div>
+  <div class="marca"><span class="logo"><i>?</i>Quanto Sobra?</span><span class="btn">Planilha R$ 27 →</span></div>
+</div>
+
+<!-- 3 DIÁLOGO MENTAL -->
+<div class="c dm" id="c3">
+  <div class="bal">Rodei 12 horas hoje…</div>
+  <div class="bal">O app disse R$ 300. Dia bom!</div>
+  <div class="bal">Então por que no fim do mês nunca sobra nada?</div>
+  <div class="bal final">Porque ninguém te mostrou o que o carro come.</div>
+  <div class="marca" style="color:#fff"><span class="logo"><i>?</i>Quanto Sobra?</span><span class="btn">Descubra →</span></div>
+</div>
+
+<!-- 4 CHECKLIST -->
+<div class="c ck" id="c4">
+  <div class="t2">O que o app te mostra x o que você precisa saber</div>
+  <table class="tab">
+    <tr><th></th><th>App</th><th>Quanto Sobra?</th></tr>
+    <tr><td>Quanto você faturou</td><td class="s ok">✓</td><td class="s ok">✓</td></tr>
+    <tr><td>Gasto de combustível</td><td class="s no">✗</td><td class="s ok">✓</td></tr>
+    <tr><td>Desgaste do carro por km</td><td class="s no">✗</td><td class="s ok">✓</td></tr>
+    <tr><td>Seguro, IPVA, depreciação</td><td class="s no">✗</td><td class="s ok">✓</td></tr>
+    <tr><td>Lucro real por hora</td><td class="s no">✗</td><td class="s ok">✓</td></tr>
+    <tr><td>Se a corrida vale a pena</td><td class="s no">✗</td><td class="s ok">✓</td></tr>
+  </table>
+  <div class="marca" style="color:#fff"><span class="logo"><i>?</i>Quanto Sobra?</span><span class="btn">R$ 27 →</span></div>
+</div>
+
+<!-- 5 EXAGERO -->
+<div class="c exa" id="c5">
+  <div class="t2">Cada km que você roda custa uns</div>
+  <div class="num"><small>R$</small>0,71</div>
+  <div class="t2">Rodou 200 km hoje? <span style="color:var(--verm)">R$ 142</span> NÃO são lucro.</div>
+  <div class="ex">*Média: carro 11 km/l, gasolina R$ 6,29, manutenção média. Calcule o seu.</div>
+  <div class="marca"><span class="logo"><i style="background:var(--verde);color:#fff">?</i>Quanto Sobra?</span><span class="btn" style="background:var(--verde);color:#fff">Calcule o seu →</span></div>
+</div>
+
+<!-- 6 LEIA A LEGENDA -->
+<div class="c leg" id="c6">
+  <div class="t1">Motorista de app,<br><span style="color:var(--am)">leia a legenda</span><br>antes de sair de casa amanhã.</div>
+  <div class="seta">↓</div>
+  <div class="marca" style="color:#fff"><span class="logo"><i>?</i>Quanto Sobra?</span><span></span></div>
+</div>
+
+<!-- 7 ACHE A DIFERENÇA -->
+<div class="c dif" id="c7">
+  <div class="t2">Ache a diferença 👀</div>
+  <div class="recibos">
+    <div class="rec"><h4>O que o app mostrou</h4>
+      <div class="l"><span>Corridas</span><span>R$ 300</span></div>
+      <div class="l"><span>&nbsp;</span><span></span></div>
+      <div class="l"><span>&nbsp;</span><span></span></div>
+      <div class="l"><span>&nbsp;</span><span></span></div>
+      <div class="tot">R$ 300</div></div>
+    <div class="rec"><h4>O que sobrou</h4>
+      <div class="l"><span>Corridas</span><span>300</span></div>
+      <div class="l"><span>Gasolina</span><span>−114</span></div>
+      <div class="l"><span>Desgaste</span><span>−28</span></div>
+      <div class="l"><span>Fixos</span><span>−39</span></div>
+      <div class="tot" style="color:var(--verm)">R$ 119</div></div>
+  </div>
+  <div class="t3">A planilha <b>Quanto Sobra?</b> faz essa conta com os seus números, todo dia.</div>
+  <div class="ex">*Exemplo: 200 km, carro 11 km/l, gasolina R$ 6,29, custos médios.</div>
+  <div class="marca"><span class="logo"><i>?</i>Quanto Sobra?</span><span class="btn">Faça a sua →</span></div>
+</div>
+
+<!-- 8 NÚMERO / AUTORIDADE -->
+<div class="c num8" id="c8">
+  <div class="t1">De cada <span class="hl">R$ 100</span> que o app mostra, quanto fica com você?</div>
+  <div class="bar"><div style="flex:39;background:#9ca3af">Combustível</div><div style="flex:9;background:#6b7280">Desg.</div><div style="flex:20;background:#374151">Fixos+gastos</div><div style="flex:32;background:var(--verde2)">R$ 32</div></div>
+  <div class="t3">No exemplo da planilha: <b>R$ 32</b>. E no seu caso? Você sabe?</div>
+  <div class="ex">*Exemplo de um mês calculado na planilha com custos médios de um carro popular.</div>
+  <div class="marca"><span class="logo"><i>?</i>Quanto Sobra?</span><span class="btn">Descubra o seu →</span></div>
+</div>
+
+<!-- 9 QUADRINHO -->
+<div class="c hq" id="c9">
+  <div class="quad">
+    <div class="q"><div class="fala">Fiz R$ 300 hoje! 🤑</div><div class="pers">🚗</div></div>
+    <div class="q"><div class="fala">Tirou a gasolina?</div><div class="pers">🤨</div></div>
+    <div class="q"><div class="fala">E o pneu, o óleo, o IPVA, o seguro…?</div><div class="pers">😐</div></div>
+    <div class="q"><div class="fala">…fiz R$ 119. 😶</div><div class="pers">🫠</div></div>
+  </div>
+  <div class="marca"><span class="logo"><i>?</i>Quanto Sobra?</span><span class="btn">Faça a sua conta →</span></div>
+</div>
+
+<!-- 10 VALE A PENA -->
+<div class="c vp" id="c10">
+  <div class="t2">Corrida de R$ 18, 12 km rodados, 50 minutos.<br><span style="color:var(--am)">Aceita ou recusa?</span></div>
+  <div class="app">
+    <div class="lin"><span>Combustível + desgaste</span><b>− R$ 8,52</b></div>
+    <div class="lin"><span>Sobra da viagem</span><b>R$ 9,48</b></div>
+    <div class="lin"><span>Rende por hora</span><b>R$ 11,38</b></div>
+    <div class="ver">RECUSA ✗</div>
+  </div>
+  <div class="t3" style="margin-top:30px">A planilha responde antes de você aceitar.</div>
+  <div class="marca" style="color:#fff"><span class="logo"><i>?</i>Quanto Sobra?</span><span class="btn">R$ 27 →</span></div>
+</div>
+
+<!-- CAPA DO PRODUTO (Hotmart) -->
+<div class="c capa" id="capa">
+  <div class="t3" style="font-weight:800;letter-spacing:.06em;font-size:28px">PLANILHA PARA MOTORISTA DE APP, ENTREGADOR E FRETEIRO</div>
+  <div class="tit" style="margin-top:20px">Quanto<br>Sobra?</div>
+  <div class="t3" style="margin-top:18px">O lucro de verdade de quem vive de rodar</div>
+  <img src="../02-pagina/img/print-painel.png" alt="">
+</div>
+
+<script>
+const p = new URLSearchParams(location.search);
+document.documentElement.style.setProperty('--h', (p.get('h') || 1350) + 'px');
+document.getElementById(p.get('id') || 'c1').classList.add('on');
+</script>
+</body>
+</html>
