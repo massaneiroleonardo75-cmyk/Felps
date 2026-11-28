@@ -2,3 +2,6 @@ node_modules/
 data/
 .env
 *.db
+
+# operação TikTok: arquivos temporários de montagem
+**/_tmp/

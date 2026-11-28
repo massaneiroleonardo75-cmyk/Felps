@@ -1,0 +1,39 @@
+{
+  "titulo": "V001 - 3 truques da cozinha da roça",
+  "arquivo": "2026-11-28_V001_truques_da_roca.mp4",
+  "voz": "VOZES/pt_BR-faber-medium.onnx",
+  "velocidade": 0.92,
+  "aviso_ia": "Personagem fictício criado com IA",
+  "cenas": [
+    {
+      "imagem": "../../04 - Imagens Geradas/2026-11-28 - V001 truques da roca/01_seuze_gancho.png",
+      "movimento": "zoom_in",
+      "titulo_tela": "3 truques da roça",
+      "fala": "Três truques da cozinha da roça que quase ninguém usa mais. O último é o meu preferido."
+    },
+    {
+      "imagem": "../../04 - Imagens Geradas/2026-11-28 - V001 truques da roca/02_alho_pote.png",
+      "movimento": "pan_up",
+      "titulo_tela": "1. Alho",
+      "fala": "Primeiro: pra descascar alho rapidinho, põe os dentes num pote fechado e chacoalha com força uns vinte segundos. A casca solta sozinha."
+    },
+    {
+      "imagem": "../../04 - Imagens Geradas/2026-11-28 - V001 truques da roca/03_pao_forno.png",
+      "movimento": "zoom_out",
+      "titulo_tela": "2. Pão amanhecido",
+      "fala": "Segundo: pão amanhecido? Molha de leve a casquinha e leva no forno bem quente por uns cinco minutos. Volta crocante."
+    },
+    {
+      "imagem": "../../04 - Imagens Geradas/2026-11-28 - V001 truques da roca/04_arroz_refogado.png",
+      "movimento": "zoom_in",
+      "titulo_tela": "3. Arroz soltinho",
+      "fala": "Terceiro: refoga o arroz no alho e no óleo antes da água. E a água tem que entrar fervendo. Fica soltinho."
+    },
+    {
+      "imagem": "../../04 - Imagens Geradas/2026-11-28 - V001 truques da roca/01_seuze_gancho.png",
+      "movimento": "zoom_out",
+      "titulo_tela": "Parte 2 amanhã",
+      "fala": "Amanhã tem a parte dois, com os truques da minha avó. Siga o perfil pra não perder."
+    }
+  ]
+}

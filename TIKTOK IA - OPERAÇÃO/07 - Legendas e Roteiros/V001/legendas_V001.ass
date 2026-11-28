@@ -1,0 +1,46 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Fala,DejaVu Sans,74,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,6,2,2,80,80,620,1
+Style: Titulo,DejaVu Sans,84,&H0000E5FF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,7,2,8,70,70,260,1
+Style: Aviso,DejaVu Sans,34,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,3,2,0,8,40,40,120,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:01.39,Fala,,0,0,0,,TRÊS TRUQUES DA COZINHA
+Dialogue: 0,0:00:01.39,0:00:02.42,Fala,,0,0,0,,DA ROÇA QUE QUASE
+Dialogue: 0,0:00:02.42,0:00:03.44,Fala,,0,0,0,,NINGUÉM USA MAIS.
+Dialogue: 0,0:00:03.44,0:00:05.07,Fala,,0,0,0,,O ÚLTIMO É O MEU PREFERIDO.
+Dialogue: 0,0:00:00.00,0:00:05.32,Titulo,,0,0,0,,3 TRUQUES DA ROÇA
+Dialogue: 0,0:00:05.32,0:00:07.02,Fala,,0,0,0,,PRIMEIRO: PRA DESCASCAR ALHO
+Dialogue: 0,0:00:07.02,0:00:08.47,Fala,,0,0,0,,RAPIDINHO, PÕE OS DENTES
+Dialogue: 0,0:00:08.47,0:00:10.17,Fala,,0,0,0,,NUM POTE FECHADO E CHACOALHA
+Dialogue: 0,0:00:10.17,0:00:11.32,Fala,,0,0,0,,COM FORÇA UNS VINTE
+Dialogue: 0,0:00:11.32,0:00:12.71,Fala,,0,0,0,,SEGUNDOS. A CASCA SOLTA
+Dialogue: 0,0:00:12.71,0:00:13.20,Fala,,0,0,0,,SOZINHA.
+Dialogue: 0,0:00:05.32,0:00:13.45,Titulo,,0,0,0,,1. ALHO
+Dialogue: 0,0:00:13.45,0:00:15.01,Fala,,0,0,0,,SEGUNDO: PÃO AMANHECIDO?
+Dialogue: 0,0:00:15.01,0:00:16.65,Fala,,0,0,0,,MOLHA DE LEVE A CASQUINHA
+Dialogue: 0,0:00:16.65,0:00:17.63,Fala,,0,0,0,,E LEVA NO FORNO
+Dialogue: 0,0:00:17.63,0:00:18.81,Fala,,0,0,0,,BEM QUENTE POR UNS
+Dialogue: 0,0:00:18.81,0:00:19.72,Fala,,0,0,0,,CINCO MINUTOS.
+Dialogue: 0,0:00:19.72,0:00:20.70,Fala,,0,0,0,,VOLTA CROCANTE.
+Dialogue: 0,0:00:13.45,0:00:20.95,Titulo,,0,0,0,,2. PÃO AMANHECIDO
+Dialogue: 0,0:00:20.95,0:00:22.54,Fala,,0,0,0,,TERCEIRO: REFOGA O ARROZ
+Dialogue: 0,0:00:22.54,0:00:23.66,Fala,,0,0,0,,NO ALHO E NO ÓLEO
+Dialogue: 0,0:00:23.66,0:00:24.59,Fala,,0,0,0,,ANTES DA ÁGUA.
+Dialogue: 0,0:00:24.59,0:00:25.38,Fala,,0,0,0,,E A ÁGUA TEM
+Dialogue: 0,0:00:25.38,0:00:26.70,Fala,,0,0,0,,QUE ENTRAR FERVENDO.
+Dialogue: 0,0:00:26.70,0:00:27.63,Fala,,0,0,0,,FICA SOLTINHO.
+Dialogue: 0,0:00:20.95,0:00:27.88,Titulo,,0,0,0,,3. ARROZ SOLTINHO
+Dialogue: 0,0:00:27.88,0:00:28.93,Fala,,0,0,0,,AMANHÃ TEM A PARTE
+Dialogue: 0,0:00:28.93,0:00:30.10,Fala,,0,0,0,,DOIS, COM OS TRUQUES
+Dialogue: 0,0:00:30.10,0:00:30.86,Fala,,0,0,0,,DA MINHA AVÓ.
+Dialogue: 0,0:00:30.86,0:00:32.09,Fala,,0,0,0,,SIGA O PERFIL PRA NÃO
+Dialogue: 0,0:00:32.09,0:00:32.50,Fala,,0,0,0,,PERDER.
+Dialogue: 0,0:00:27.88,0:00:32.75,Titulo,,0,0,0,,PARTE 2 AMANHÃ
+Dialogue: 0,0:00:00.00,0:00:32.75,Aviso,,0,0,0,,Personagem fictício criado com IA
