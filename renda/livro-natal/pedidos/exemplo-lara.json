@@ -1,0 +1,18 @@
+{
+  "nome": "Lara",
+  "genero": "f",
+  "idade": 5,
+  "cidade": "Jaraguá do Sul",
+  "pele": "morena",
+  "cabelo": "castanho",
+  "penteado": "cacheado",
+  "roupa": "roxo",
+  "oculos": false,
+  "qualidade": "corajoso",
+  "pet": "Pipoca",
+  "petTipo": "cachorro",
+  "petCor": "#e8c27a",
+  "presente": "a bicicleta roxa que ela tanto queria",
+  "dedicatoria": "Lara, você é a luz da nossa casa. Que você nunca perca essa coragem e esse sorriso. Feliz Natal!",
+  "de": "Mamãe e Papai"
+}

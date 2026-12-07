@@ -1,0 +1,19 @@
+{
+  "nome": "Davi",
+  "genero": "m",
+  "idade": 7,
+  "cidade": "Jaraguá do Sul",
+  "pele": "clara",
+  "cabelo": "loiro",
+  "penteado": "curto",
+  "roupa": "azul",
+  "oculos": true,
+  "qualidade": "esperto",
+  "pet": "Frajola",
+  "petTipo": "gato",
+  "petGenero": "m",
+  "petCor": "#555555",
+  "presente": "o kit de astronauta com telescópio",
+  "dedicatoria": "Para o nosso pequeno cientista. Continue olhando para as estrelas!",
+  "de": "Vovó Cida"
+}

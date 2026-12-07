@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Livro de Natal Personalizado</title>
+<meta name="claude:search" content="Página de vendas de um livro infantil de Natal personalizado, em que a criança é a heroína que salva o Natal. O visitante monta o personagem escolhendo nome, cor de pele, cabelo, roupa e bichinho, vê a capa e as páginas mudarem na hora e faz o pedido pelo WhatsApp. Ilustrações em estilo livro infantil, fundo verde-pinheiro com neve.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: carinhoso e festivo, como uma loja de presentes de bairro na véspera de Natal.
+   IDEA: a página é a mesa da oficina do Papai Noel, onde o livro é montado na sua frente.
+   PICTURE: a capa do livro ao vivo, com a criança desenhada do jeito que o visitante escolhe.
+   COLOUR/TYPE: verde-pinheiro dominante, neve como apoio, vermelho de laço como acento; Fredoka + Nunito.
+   LAYOUT: título curto, montador (controles + capa) na primeira tela, páginas em carrossel, preços, dúvidas. */
+:root{color-scheme:light dark;
+  --pine:#0f3d2e;--pine2:#15503c;--snow:light-dark(#fbf7ef,#10241c);--card:light-dark(#ffffff,#183a2d);
+  --ink:light-dark(#22302a,#eef3ee);--mut:light-dark(#5d6b64,#a9bdb2);--red:#d6372f;--gold:#f2c14e;--line:light-dark(#e6dfd1,#2a4a3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--snow);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+.top{background:var(--pine);color:#fbf7ef;position:relative;overflow:hidden}
+.top::before{content:"";position:absolute;inset:0;background-image:radial-gradient(2px 2px at 20% 30%,#fff8,transparent),radial-gradient(2px 2px at 70% 20%,#fff8,transparent),radial-gradient(3px 3px at 40% 70%,#fff6,transparent),radial-gradient(2px 2px at 85% 60%,#fff8,transparent),radial-gradient(2px 2px at 10% 80%,#fff6,transparent);background-size:340px 340px;pointer-events:none}
+.top .in{position:relative}
+.hero-t{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 32px;margin-bottom:24px}
+.hero-t h1{font-size:clamp(30px,4.6vw,50px);max-width:16ch}
+.hero-t p{margin:0;max-width:44ch;color:#d9e8df;font-size:17px}
+.prazo{display:inline-block;background:var(--red);color:#fff;font-weight:800;padding:6px 14px;border-radius:999px;font-size:14px;margin-bottom:12px}
+.oficina{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:24px;align-items:start}
+.painel{background:#fbf7ef;color:#22302a;border-radius:20px;padding:20px;display:grid;gap:14px;box-shadow:0 18px 40px #0005}
+.campo{display:grid;gap:6px}
+.campo>span,.lbl{font-weight:800;font-size:14px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+input[type=text],input[type=number],select,textarea{font:inherit;font-size:16px;padding:10px 12px;border:2px solid #e0d7c6;border-radius:12px;background:#fff;color:#22302a;width:100%;min-height:44px}
+textarea{min-height:70px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.cor:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cores{display:flex;flex-wrap:wrap;gap:8px}
+.cor{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #d8cfbf;cursor:pointer;padding:0}
+.cor[aria-pressed=true]{box-shadow:0 0 0 3px var(--red)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-weight:700;border:2px solid #e0d7c6;background:#fff;color:#22302a;border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:#fff}
+.chk{display:flex;align-items:center;gap:8px;font-weight:700;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--red)}
+details.mais summary{cursor:pointer;font-weight:800;color:var(--pine2);min-height:44px;display:flex;align-items:center}
+.vitrine{position:sticky;top:16px;display:grid;gap:14px}
+.livro{position:relative;border-radius:10px 18px 18px 10px;overflow:hidden;aspect-ratio:1.414;box-shadow:-10px 0 0 #8a1f1a inset,0 24px 50px #0007;background:#0b1a3d}
+.livro svg{position:absolute;inset:0;width:100%;height:100%}
+.livro .tit{position:absolute;top:7%;left:5%;right:19%;text-align:left;color:#fff;font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(20px,3.3vw,38px);line-height:1.1;text-shadow:0 3px 14px #000a}
+.livro .sub{position:absolute;bottom:4%;left:0;right:0;text-align:center;color:#33415e;font-weight:800;font-size:clamp(11px,1.3vw,15px)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:800;font-size:17px;background:#25d366;color:#05301a;border:0;border-radius:999px;padding:14px 24px;text-decoration:none;cursor:pointer;min-height:48px}
+.btn.alt{background:transparent;color:#fbf7ef;border:2px solid #fbf7ef66}
+.nota{font-size:13px;color:#cfe0d6}
+h2{font-size:clamp(26px,3.4vw,38px);margin-bottom:8px}
+.lead{color:var(--mut);max-width:60ch;margin:0 0 22px}
+.carrossel{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.pag{flex:0 0 min(520px,86%);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.pag .ilu{aspect-ratio:800/440;position:relative;background:#0b1a3d}
+.pag .ilu svg{position:absolute;inset:0;width:100%;height:100%}
+.pag p{margin:0;padding:14px 18px 18px;font-size:16px}
+.pag .n{display:block;font-size:13px;color:var(--mut);font-weight:800;margin-bottom:4px}
+.setas{display:flex;gap:8px;margin-top:8px}
+.setas button{font:inherit;font-size:20px;width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;counter-reset:p}
+.passo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.passo h3{font-size:20px;margin-bottom:6px}
+.passo h3::before{counter-increment:p;content:counter(p);display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;font-size:17px;margin-right:10px;vertical-align:middle}
+.passo p{margin:0;color:var(--mut)}
+.precos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;align-items:stretch}
+.plano{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.plano.dest{border-color:var(--red);position:relative}
+.plano.dest::before{content:"Mais escolhido";position:absolute;top:-13px;left:20px;background:var(--red);color:#fff;font-weight:800;font-size:13px;padding:3px 12px;border-radius:999px}
+.plano h3{font-size:21px}
+.valor{font-family:Fredoka,sans-serif;font-size:40px;font-weight:700;color:var(--pine2);white-space:nowrap}
+:root[data-theme=dark] .valor{color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .valor{color:var(--gold)}}
+.plano ul{margin:0;padding-left:20px;color:var(--mut);flex:1}
+.plano .btn{margin-top:6px}
+.faq details{border-bottom:1px solid var(--line);padding:6px 0}
+.faq summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.faq p{margin:0 0 12px;color:var(--mut);max-width:70ch}
+footer{background:var(--pine);color:#cfe0d6;text-align:center;font-size:14px}
+@media(max-width:860px){.oficina{grid-template-columns:minmax(0,1fr)}.vitrine{position:static;order:-1}}
+@keyframes pulo{50%{transform:rotate(-1deg) scale(1.015)}}@media(prefers-reduced-motion:no-preference){.livro.pulo{animation:pulo .35s ease}}
+</style>
+</head>
+<body>
+<header class="top band">
+  <div class="in">
+    <div class="hero-t">
+      <div>
+        <span class="prazo">Pedidos até 22/12 chegam antes do Natal</span>
+        <h1>Seu filho é o herói que salva o Natal</h1>
+      </div>
+      <p>Um livro ilustrado com o nome, o jeitinho e até o bichinho da criança. Monte o personagem aqui e veja o livro mudar na hora.</p>
+    </div>
+
+    <div class="oficina">
+      <form class="painel" id="form" autocomplete="off">
+        <div class="duo">
+          <label class="campo"><span>Nome da criança</span><input type="text" id="nome" value="Lara" maxlength="20"></label>
+          <label class="campo"><span>Idade</span><input type="number" id="idade" value="5" min="1" max="14"></label>
+        </div>
+        <div class="campo"><span class="lbl">É</span><div class="seg" id="genero"></div></div>
+        <div class="campo"><span class="lbl">Cor da pele</span><div class="cores" id="pele"></div></div>
+        <div class="campo"><span class="lbl">Cor do cabelo</span><div class="cores" id="cabelo"></div></div>
+        <div class="duo">
+          <label class="campo"><span>Penteado</span><select id="penteado"></select></label>
+          <label class="campo"><span>Qualidade</span><select id="qualidade"></select></label>
+        </div>
+        <div class="campo"><span class="lbl">Cor da roupa</span><div class="cores" id="roupa"></div></div>
+        <label class="chk"><input type="checkbox" id="oculos"> Usa óculos</label>
+        <div class="duo">
+          <label class="campo"><span>Bichinho</span><select id="petTipo"><option value="">Nenhum</option><option value="cachorro">Cachorro</option><option value="gato">Gato</option></select></label>
+          <label class="campo"><span>Nome do bichinho</span><input type="text" id="pet" value="Pipoca" maxlength="16"></label>
+        </div>
+        <details class="mais">
+          <summary>Personalizar ainda mais (cidade, presente, dedicatória)</summary>
+          <div style="display:grid;gap:12px;padding-top:4px">
+            <label class="campo"><span>Cidade</span><input type="text" id="cidade" value="Jaraguá do Sul" maxlength="30"></label>
+            <label class="campo"><span>Presente que a criança quer ganhar</span><input type="text" id="presente" placeholder="ex.: a bicicleta roxa" maxlength="60"></label>
+            <label class="campo"><span>Dedicatória (vai na 1ª página)</span><textarea id="dedicatoria" maxlength="240" placeholder="Uma mensagem sua para a criança"></textarea></label>
+            <label class="campo"><span>Assinado por</span><input type="text" id="de" placeholder="ex.: Mamãe e Papai" maxlength="40"></label>
+          </div>
+        </details>
+      </form>
+
+      <div class="vitrine">
+        <div class="livro" id="livro" aria-live="polite"><div id="capa"></div><div class="tit" id="titulo"></div><div class="sub" id="subt"></div></div>
+        <div class="cta">
+          <a class="btn" id="pedir" href="#" rel="noopener">Pedir este livro pelo WhatsApp</a>
+          <a class="btn alt" href="#folhear">Folhear as páginas</a>
+        </div>
+        <div class="nota">Você paga só depois de ver a prévia do seu livro. Entrega em até 24h, no WhatsApp.</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="band" id="folhear">
+    <div class="in">
+      <h2>Folheie o livro</h2>
+      <p class="lead">São 10 páginas: capa, dedicatória, 7 cenas da aventura e um certificado de Ajudante Oficial do Papai Noel para imprimir. Mude algo lá em cima e as páginas mudam junto.</p>
+      <div class="carrossel" id="carrossel" tabindex="0" aria-label="Páginas do livro"></div>
+      <div class="setas"><button type="button" id="ant" aria-label="Página anterior">‹</button><button type="button" id="prox" aria-label="Próxima página">›</button></div>
+    </div>
+  </section>
+
+  <section class="band" style="background:var(--card)">
+    <div class="in">
+      <h2>Como funciona</h2>
+      <p class="lead">Sem cadastro, sem site complicado. Tudo pelo WhatsApp.</p>
+      <div class="passos">
+        <div class="passo"><h3>Monte o personagem</h3><p>Escolha nome, pele, cabelo, roupa e bichinho aqui na página e toque em "Pedir".</p></div>
+        <div class="passo"><h3>Receba a prévia</h3><p>Em poucas horas você recebe a capa e uma página pronta para conferir. Pode pedir ajustes.</p></div>
+        <div class="passo"><h3>Pague no Pix e receba</h3><p>Aprovou? Paga no Pix e recebe o PDF para ler no celular ou imprimir, e o áudio, se escolheu.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="precos">
+    <div class="in">
+      <h2>Preços</h2>
+      <p class="lead">Arquivo digital: você imprime onde quiser (papelaria, gráfica rápida ou em casa) ou lê no celular e no tablet.</p>
+      <div class="precos" id="planos"></div>
+    </div>
+  </section>
+
+  <section class="band faq" style="background:var(--card)">
+    <div class="in">
+      <h2>Dúvidas</h2>
+      <details><summary>O livro é impresso?</summary><p>Não, é um PDF em alta qualidade, tamanho A4 deitado. Dá para imprimir em qualquer papelaria. Em papel fotográfico ou couché fica com cara de livro de loja.</p></details>
+      <details><summary>Como é o audiolivro?</summary><p>É a história inteira narrada por uma voz de contadora de histórias, falando o nome da criança, a cidade e o bichinho. Você recebe em MP3 para tocar no celular antes de dormir.</p></details>
+      <details><summary>Preciso mandar foto da criança?</summary><p>Não. O personagem é desenhado a partir das escolhas que você faz aqui (pele, cabelo, penteado, roupa, óculos). Não pedimos nem guardamos fotos de crianças.</p></details>
+      <details><summary>E se eu não gostar?</summary><p>Você vê a prévia antes de pagar e pode pedir ajustes no nome, nas cores ou na dedicatória.</p></details>
+      <details><summary>Tem para outras datas?</summary><p>Por enquanto, só a história de Natal. Aniversário e outras aventuras estão chegando.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="band"><div class="in">Livro de Natal Personalizado · feito em Jaraguá do Sul · Papai Noel, elfos e renas são personagens do folclore de Natal</div></footer>
+
+<script type="module">
+import { crianca, cena, PELES, CABELOS, ROUPAS } from './desenhos.mjs';
+import { textos, QUALIDADES } from './historia.mjs';
+{
+  // Número de WhatsApp que recebe os pedidos (só dígitos, com 55 e DDD). Vazio: o WhatsApp pergunta para quem enviar.
+  const WHATS = '';
+  const PLANOS = [
+    { id: 'pdf', nome: 'Livro digital', preco: 'R$ 14,90', itens: ['PDF com 10 páginas ilustradas', 'Certificado de Ajudante do Noel', 'Prévia antes de pagar'] },
+    { id: 'audio', nome: 'Livro + audiolivro', preco: 'R$ 24,90', dest: true, itens: ['Tudo do livro digital', 'História narrada com o nome da criança (MP3)', 'Ideal para a hora de dormir'] },
+    { id: 'irmaos', nome: 'Kit irmãos', preco: 'R$ 39,90', itens: ['2 livros + 2 audiolivros', 'Cada criança com seu personagem', 'Os dois no mesmo dia'] },
+  ];
+  const PENTEADOS = ['curto', 'longo', 'cacheado', 'rabo de cavalo', 'tranças', 'black power', 'careca'];
+  const $ = (id) => document.getElementById(id);
+  const estado = { genero: 'f', pele: 'morena', cabelo: 'castanho', roupa: 'roxo', plano: 'audio' };
+
+  const swatches = (box, mapa, chave) => {
+    box.innerHTML = Object.entries(mapa).map(([n, c]) =>
+      `<button type="button" class="cor" style="background:${c}" data-v="${n}" aria-label="${n}" title="${n}"></button>`).join('');
+    box.addEventListener('click', (e) => { const b = e.target.closest('.cor'); if (!b) return; estado[chave] = b.dataset.v; marcar(box, chave); render(); });
+    marcar(box, chave);
+  };
+  const marcar = (box, chave) => box.querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === estado[chave])));
+
+  swatches($('pele'), PELES, 'pele');
+  swatches($('cabelo'), CABELOS, 'cabelo');
+  swatches($('roupa'), ROUPAS, 'roupa');
+  $('genero').innerHTML = [['f', 'Menina'], ['m', 'Menino']].map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join('');
+  $('genero').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b) return; estado.genero = b.dataset.v; marcar($('genero'), 'genero'); render(); });
+  marcar($('genero'), 'genero');
+  $('penteado').innerHTML = PENTEADOS.map((p) => `<option value="${p}"${p === 'cacheado' ? ' selected' : ''}>${p[0].toUpperCase() + p.slice(1)}</option>`).join('');
+  $('qualidade').innerHTML = Object.keys(QUALIDADES).map((q) => `<option value="${q}">${q[0].toUpperCase() + q.slice(1)}</option>`).join('');
+  $('petTipo').value = 'cachorro';
+
+  const limpo = (s) => String(s || '').replace(/[<>&"]/g, '').trim();
+  const dados = () => {
+    const nome = limpo($('nome').value) || 'Lara';
+    const petTipo = $('petTipo').value;
+    return {
+      nome, genero: estado.genero, idade: Number($('idade').value) || '', cidade: limpo($('cidade').value) || 'sua cidade',
+      pele: estado.pele, cabelo: estado.cabelo, roupa: estado.roupa, penteado: $('penteado').value, oculos: $('oculos').checked,
+      qualidade: $('qualidade').value, pet: petTipo ? (limpo($('pet').value) || 'Pipoca') : '', petTipo, petCor: petTipo === 'gato' ? '#6b6b6b' : '#e8c27a',
+      presente: limpo($('presente').value), dedicatoria: limpo($('dedicatoria').value), de: limpo($('de').value),
+    };
+  };
+
+  const render = () => {
+    const c = dados();
+    const pags = textos(c);
+    $('capa').innerHTML = cena('capa', c, c);
+    $('titulo').textContent = pags[0].titulo;
+    $('subt').textContent = `Um livro feito especialmente para ${c.nome}`;
+    $('carrossel').innerHTML = pags.slice(1).map((p, i) => `<article class="pag"><div class="ilu">${cena(p.cena, c, c)}</div><p><span class="n">Página ${i + 2}</span><span data-t="${i}"></span></p></article>`).join('');
+    pags.slice(1).forEach((p, i) => { $('carrossel').querySelector(`[data-t="${i}"]`).textContent = p.texto; });
+    $('pedir').href = linkPedido(c);
+    const l = $('livro'); l.classList.remove('pulo'); void l.offsetWidth; l.classList.add('pulo');
+  };
+
+  const linkPedido = (c, planoId = estado.plano) => {
+    const plano = PLANOS.find((p) => p.id === planoId);
+    const linhas = [
+      `Olá! Quero o Livro de Natal Personalizado 🎄`,
+      `Pacote: ${plano.nome} (${plano.preco})`,
+      ``,
+      `Nome: ${c.nome}${c.idade ? `, ${c.idade} anos` : ''} (${c.genero === 'f' ? 'menina' : 'menino'})`,
+      `Pele: ${c.pele} · Cabelo: ${c.cabelo}, ${c.penteado} · Roupa: ${c.roupa}${c.oculos ? ' · usa óculos' : ''}`,
+      `Qualidade: ${c.qualidade}`,
+      c.pet ? `Bichinho: ${c.petTipo} chamado ${c.pet}` : `Sem bichinho`,
+      `Cidade: ${c.cidade}`,
+      c.presente ? `Presente desejado: ${c.presente}` : '',
+      c.dedicatoria ? `Dedicatória: "${c.dedicatoria}"${c.de ? ` — ${c.de}` : ''}` : '',
+    ].filter((x) => x !== '');
+    return `https://wa.me/${WHATS}?text=${encodeURIComponent(linhas.join('\n'))}`;
+  };
+
+  $('planos').innerHTML = PLANOS.map((p) => `<div class="plano${p.dest ? ' dest' : ''}"><h3>${p.nome}</h3><div class="valor">${p.preco}</div><ul>${p.itens.map((i) => `<li>${i}</li>`).join('')}</ul><a class="btn" data-plano="${p.id}" href="#" rel="noopener">Quero este</a></div>`).join('');
+  $('planos').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-plano]'); if (!b) return;
+    estado.plano = b.dataset.plano; b.href = linkPedido(dados(), b.dataset.plano);
+  });
+  $('planos').querySelectorAll('[data-plano]').forEach((b) => b.addEventListener('pointerenter', () => { b.href = linkPedido(dados(), b.dataset.plano); }));
+
+  $('form').addEventListener('input', render);
+  $('form').addEventListener('submit', (e) => e.preventDefault());
+  const passo = (d) => { const car = $('carrossel'); car.scrollBy({ left: d * car.clientWidth * 0.8, behavior: 'smooth' }); };
+  $('ant').addEventListener('click', () => passo(-1));
+  $('prox').addEventListener('click', () => passo(1));
+  $('carrossel').addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') passo(1); if (e.key === 'ArrowLeft') passo(-1); });
+  render();
+}
+</script>
+</body>
+</html>

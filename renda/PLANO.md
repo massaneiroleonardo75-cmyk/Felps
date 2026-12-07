@@ -1,5 +1,9 @@
 # Plano: R$ 10 por dia com a ajuda do Claude (e depois mais)
 
+> **Atualização de 07/12: comece pelo Livro de Natal Personalizado** (`livro-natal/COMO-VENDER.md`).
+> Vender site para empresa está saturado. O livro é vendido para pais e avós por R$ 14,90 a R$ 24,90, com
+> urgência de Natal e custo quase zero por venda. O resto deste plano continua valendo para depois do Natal.
+
 Pesquisa feita em 07/12/2026. Os preços e as taxas mudam; confira antes de fechar negócio.
 
 ## A verdade antes de tudo
