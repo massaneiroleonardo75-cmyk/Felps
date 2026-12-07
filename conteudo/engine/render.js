@@ -5,6 +5,20 @@ const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const videos = require('./videos.js');
+// Narração (ElevenLabs): cada [pause] do roteiro marca a troca de cena.
+// As cenas passam a durar exatamente o trecho falado; a última segura 1,8 s após a fala (mín. 31 s no total).
+const NARR = path.resolve(__dirname, '..', 'narracao');
+videos.forEach(v => {
+  const jf = path.join(NARR, v.id + '.json');
+  if (!fs.existsSync(jf) || !fs.existsSync(path.join(NARR, v.id + '.mp3'))) return;
+  const { cuts, end } = JSON.parse(fs.readFileSync(jf, 'utf8'));
+  if (cuts.length + 1 !== v.scenes.length) { console.warn('narração não alinha com cenas:', v.id); return; }
+  const marks = [0, ...cuts.map(c => c - 0.12)];
+  v.scenes.forEach((sc, i) => { sc.dur = +((i < cuts.length ? marks[i + 1] : end + 1.8) - marks[i]).toFixed(3); });
+  const T = v.scenes.reduce((a, s) => a + s.dur, 0);
+  if (T < 31) v.scenes[v.scenes.length - 1].dur += 31 - T;
+  v.narration = path.join(NARR, v.id + '.mp3');
+});
 
 const FPS = 30;
 const OUT = path.resolve(__dirname, '..');
@@ -88,8 +102,15 @@ function soundtrack(video, T) {
     const wav = `/tmp/claude-0/s/324027444663/scratchpad/audio/${v.id}.wav`;
     fs.writeFileSync(wav, soundtrack(v, T));
     const outFile = path.join(OUT, 'videos', v.id + '.mp4');
+    // mix: trilha abaixada (ducking) sob a voz + voz normalizada
+    const audioArgs = v.narration
+      ? ['-i', wav, '-i', v.narration, '-filter_complex',
+         '[2:a]aresample=44100,highpass=f=70,acompressor=threshold=-20dB:ratio=3:attack=5:release=120,volume=1.6,apad,asplit=2[vo][sc];' +
+         '[1:a]volume=0.55[mu];[mu][sc]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=350[duck];' +
+         '[duck][vo]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]', '-map', '0:v', '-map', '[a]']
+      : ['-i', wav];
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
-      '-i', wav, '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-r', String(FPS),
+      ...audioArgs, '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-r', String(FPS),
       '-c:a', 'aac', '-b:a', '160k', '-ar', '44100', '-shortest', '-movflags', '+faststart', outFile], { stdio: ['pipe', 'inherit', 'inherit'] });
     const frames = Math.round(T * FPS);
     for (let f = 0; f < frames; f++) {
