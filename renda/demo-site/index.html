@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barbearia Exemplo · Jaraguá do Sul</title>
+<meta name="description" content="Corte, barba e sobrancelha em Jaraguá do Sul. Agende pelo WhatsApp.">
+<style>
+  :root { --bg:#14110f; --card:#1f1b18; --txt:#f3ede6; --mut:#b5aa9e; --acc:#d4a24c; --ok:#25d366; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--txt); line-height:1.5; }
+  a { color:inherit; }
+  .wrap { max-width:960px; margin:0 auto; padding:0 20px; }
+  .aviso { background:var(--acc); color:#14110f; text-align:center; font-size:.85rem; padding:6px 12px; font-weight:600; }
+  header { padding:64px 0 48px; text-align:center; background:radial-gradient(ellipse at top, #3a2c1c 0%, var(--bg) 70%); }
+  header h1 { font-size:clamp(2rem, 6vw, 3.2rem); letter-spacing:-.02em; }
+  header p { color:var(--mut); margin:12px auto 28px; max-width:520px; font-size:1.1rem; }
+  .btn { display:inline-flex; align-items:center; gap:8px; background:var(--ok); color:#06240f; font-weight:700; text-decoration:none;
+         padding:14px 26px; border-radius:999px; font-size:1.05rem; }
+  .btn:focus-visible { outline:3px solid var(--txt); outline-offset:3px; }
+  section { padding:48px 0; }
+  h2 { font-size:1.6rem; margin-bottom:20px; }
+  .grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); }
+  .card { background:var(--card); border-radius:14px; padding:20px; }
+  .card h3 { font-size:1.1rem; }
+  .preco { color:var(--acc); font-weight:700; font-size:1.3rem; margin-top:6px; }
+  .card p { color:var(--mut); font-size:.95rem; }
+  .info { display:grid; gap:14px; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); }
+  table { width:100%; border-collapse:collapse; }
+  td { padding:6px 0; border-bottom:1px solid #2c2622; }
+  td:last-child { text-align:right; color:var(--mut); }
+  blockquote { background:var(--card); border-left:4px solid var(--acc); padding:16px 20px; border-radius:0 12px 12px 0; color:var(--mut); }
+  footer { text-align:center; color:var(--mut); font-size:.85rem; padding:32px 0 96px; }
+  .flutuante { position:fixed; right:18px; bottom:18px; background:var(--ok); color:#06240f; width:60px; height:60px; border-radius:50%;
+               display:grid; place-items:center; box-shadow:0 6px 20px rgba(0,0,0,.4); text-decoration:none; font-size:1.6rem; }
+</style>
+</head>
+<body>
+<div class="aviso">Site de demonstração: negócio fictício. Quer um assim para o seu? Fale comigo.</div>
+
+<header>
+  <div class="wrap">
+    <h1>Barbearia Exemplo</h1>
+    <p>Corte, barba e sobrancelha no centro de Jaraguá do Sul. Sem fila: agende pelo WhatsApp em 1 minuto.</p>
+    <a class="btn" href="https://wa.me/5547900000000?text=Ol%C3%A1!%20Quero%20agendar%20um%20hor%C3%A1rio." rel="noopener">💬 Agendar pelo WhatsApp</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="servicos">
+    <h2 id="servicos">Serviços</h2>
+    <div class="grid">
+      <div class="card"><h3>Corte</h3><p>Máquina e tesoura, com lavagem.</p><div class="preco">R$ 40</div></div>
+      <div class="card"><h3>Barba</h3><p>Toalha quente e navalha.</p><div class="preco">R$ 30</div></div>
+      <div class="card"><h3>Corte + barba</h3><p>O combo mais pedido.</p><div class="preco">R$ 60</div></div>
+      <div class="card"><h3>Sobrancelha</h3><p>Na navalha ou na pinça.</p><div class="preco">R$ 15</div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="onde">
+    <h2 id="onde">Horário e endereço</h2>
+    <div class="info">
+      <div class="card">
+        <table>
+          <tr><td>Segunda a sexta</td><td>9h às 20h</td></tr>
+          <tr><td>Sábado</td><td>8h às 17h</td></tr>
+          <tr><td>Domingo</td><td>Fechado</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <p><strong>Rua Exemplo, 123 · Centro</strong><br>Jaraguá do Sul · SC</p>
+        <p style="margin-top:10px"><a href="https://www.google.com/maps/search/?api=1&query=Centro+Jaragu%C3%A1+do+Sul+SC" rel="noopener">Abrir no Google Maps →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="depo">
+    <h2 id="depo">O que dizem os clientes</h2>
+    <blockquote>Aqui entram depoimentos reais dos clientes do negócio, com autorização deles.</blockquote>
+  </section>
+</main>
+
+<footer>© Barbearia Exemplo · Site feito em 24h</footer>
+
+<a class="flutuante" href="https://wa.me/5547900000000?text=Ol%C3%A1!%20Quero%20agendar%20um%20hor%C3%A1rio." aria-label="Falar no WhatsApp" rel="noopener">💬</a>
+</body>
+</html>
