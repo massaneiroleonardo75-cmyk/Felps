@@ -29,12 +29,22 @@ O áudio é feito com o **Kokoro**, um modelo de voz aberto (licença Apache 2.0
 Ele roda no próprio computador ou nesta sessão do Claude: **não tem site, conta, limite nem mensalidade**. O
 ElevenLabs fica livre para os vídeos da Felps Tech.
 
-Vozes em português do Brasil:
-- `pf_dora`: mulher, voz calma de contadora de histórias. **É a padrão.**
-- `pm_alex`: homem, voz neutra.
-- `pm_santa`: homem, voz mais grave, de "Papai Noel". Boa para oferecer como opção ("narrado pelo Papai Noel").
+**Narração de desenho:** o áudio sai com a voz do "Papai Noel", tratada para ficar encorpada e com um leve eco,
+**música de fundo** (caixinha de música tocando "Noite Feliz", que abaixa sozinha quando ele fala) e **efeitos
+em cada cena**: sinos de trenó, toc-toc na janela, brilho mágico, vento, passos na neve e o acorde da manhã de
+Natal. A música e os efeitos são **criados por código**, do zero, e a melodia de "Noite Feliz" (1818) é de
+domínio público. Por isso não há problema de direitos autorais para vender.
 
-O áudio completo da história tem cerca de 1min40s e fica pronto em ~30 segundos.
+Vozes em português do Brasil:
+- `pm_santa`: voz grave de "Papai Noel". **É a padrão.**
+- `pf_dora`: mulher, voz calma de contadora de histórias.
+- `pm_alex`: homem, voz neutra.
+
+O áudio completo tem cerca de 2 minutos e fica pronto em ~30 segundos. Para gerar só a voz, sem música e sem
+efeitos, acrescente `--sem-trilha` no fim do comando.
+
+**Amostras prontas** em `amostras/`: o audiolivro completo da Lara e um trecho de 30 segundos para postar no
+status do WhatsApp junto com a capa.
 
 **Instalar (só uma vez):**
 ```bash
@@ -58,7 +68,7 @@ Também é preciso ter o `ffmpeg` instalado. O modelo tem ~350 MB e não vai par
 4. **Recebeu o Pix?** Mande o PDF completo.
 5. Se o pacote tem áudio, eu gero o MP3 a partir do `roteiro-audio.txt`, e você envia:
    ```bash
-   KOKORO_DIR=~/kokoro ~/tts/bin/python renda/livro-natal/narrar.py renda/livro-natal/saida/NOME/roteiro-audio.txt renda/livro-natal/saida/NOME/audiolivro.mp3 pf_dora
+   KOKORO_DIR=~/kokoro ~/tts/bin/python renda/livro-natal/narrar.py renda/livro-natal/saida/NOME/roteiro-audio.txt renda/livro-natal/saida/NOME/audiolivro.mp3
    ```
 6. Anote na planilha **"Pedidos - Livro de Natal Personalizado"** do seu Google Drive.
 
