@@ -17,18 +17,33 @@ criança, a cidade, o presente que ela quer ganhar e uma dedicatória da famíli
 | Pacote | Preço | Custo para você | Lucro |
 |---|---|---|---|
 | Livro digital (PDF) | R$ 14,90 | R$ 0 | R$ 14,90 |
-| Livro + audiolivro | R$ 24,90 | ~R$ 1 de áudio | ~R$ 23,90 |
-| Kit irmãos (2 + 2) | R$ 39,90 | ~R$ 2 | ~R$ 37,90 |
+| Livro + audiolivro | R$ 24,90 | R$ 0 | R$ 24,90 |
+| Kit irmãos (2 + 2) | R$ 39,90 | R$ 0 | R$ 39,90 |
 
 **Meta de R$ 10 por dia:** 1 livro + áudio a cada 2 dias e meio, ou ~13 vendas no mês.
 **Meta do Natal (até 22/12):** 20 a 30 vendas, o que dá **R$ 400 a R$ 700**.
 
-### ⚠️ Antes de vender o áudio
+### A narração é grátis e pode ser vendida
 
-Seu ElevenLabs está no **plano gratuito, que não permite uso comercial**. Para vender o audiolivro, assine o
-plano **Starter** (cerca de US$ 5 a 6 por mês; confira o valor atual em elevenlabs.io). Ele libera uso comercial
-e cobre uns 15 audiolivros por mês. A primeira venda de áudio já paga a assinatura. Enquanto não assinar, venda
-só o **Livro digital** e use a amostra de áudio apenas para mostrar como fica.
+O áudio é feito com o **Kokoro**, um modelo de voz aberto (licença Apache 2.0, que **permite uso comercial**).
+Ele roda no próprio computador ou nesta sessão do Claude: **não tem site, conta, limite nem mensalidade**. O
+ElevenLabs fica livre para os vídeos da Felps Tech.
+
+Vozes em português do Brasil:
+- `pf_dora`: mulher, voz calma de contadora de histórias. **É a padrão.**
+- `pm_alex`: homem, voz neutra.
+- `pm_santa`: homem, voz mais grave, de "Papai Noel". Boa para oferecer como opção ("narrado pelo Papai Noel").
+
+O áudio completo da história tem cerca de 1min40s e fica pronto em ~30 segundos.
+
+**Instalar (só uma vez):**
+```bash
+python3 -m venv ~/tts && ~/tts/bin/pip install kokoro-onnx soundfile
+```
+```bash
+mkdir -p ~/kokoro && cd ~/kokoro && for f in kokoro-v1.0.onnx voices-v1.0.bin; do curl -LO "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f"; done
+```
+Também é preciso ter o `ffmpeg` instalado. O modelo tem ~350 MB e não vai para o Git.
 
 ## Como atender um pedido (10 minutos)
 
@@ -41,8 +56,10 @@ só o **Livro digital** e use a amostra de áudio apenas para mostrar como fica.
    Saem o PDF, a imagem da capa e o roteiro do áudio na pasta `renda/livro-natal/saida/NOME/`.
 3. **Mande a prévia** (a capa e uma página) no WhatsApp: "Olha como ficou! Se aprovar, é só fazer o Pix".
 4. **Recebeu o Pix?** Mande o PDF completo.
-5. Se o pacote tem áudio, eu gero no ElevenLabs a partir do `roteiro-audio.txt`, com a mesma voz da amostra
-   (Cecilia), e você baixa e envia o MP3.
+5. Se o pacote tem áudio, eu gero o MP3 a partir do `roteiro-audio.txt`, e você envia:
+   ```bash
+   KOKORO_DIR=~/kokoro ~/tts/bin/python renda/livro-natal/narrar.py renda/livro-natal/saida/NOME/roteiro-audio.txt renda/livro-natal/saida/NOME/audiolivro.mp3 pf_dora
+   ```
 6. Anote na planilha **"Pedidos - Livro de Natal Personalizado"** do seu Google Drive.
 
 ## Onde divulgar (grátis)
