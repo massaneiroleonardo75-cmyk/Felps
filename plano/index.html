@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Plano Primeiro Milhão</title>
-<meta name="claude:search" content="Planejador pessoal para construir uma empresa de gestão de energia em Jaraguá do Sul até o primeiro milhão. A pessoa informa quanto dinheiro tem em cada mês e o app divide o valor entre reserva e negócio, projeta o patrimônio em gráfico e mostra as fases, os passos e as pesquisas que sustentam o plano. Parece uma conta de luz azul com histórico mensal e checklist.">
+<meta name="claude:search" content="Planejador pessoal para construir uma empresa de gestão de energia em Jaraguá do Sul até o primeiro milhão. A pessoa informa quanto dinheiro tem em cada mês e o app divide o valor entre reserva e negócio, projeta o patrimônio em gráfico e mostra as fases, os passos e as pesquisas que sustentam o plano. Tem um mentor com IA que recomenda ações para cada valor do mês e ensina cada passo, e um guia de auditoria de conta de luz. Parece uma conta de luz azul com histórico mensal e checklist.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style id="css">
@@ -65,9 +65,7 @@ td input{width:8.5em;text-align:right;padding:6px 8px;min-height:40px}
 .phase .when{font:700 17px "Space Grotesk",sans-serif}
 .phase .when small{display:block;font:400 14px Inter,sans-serif;color:var(--mut);margin-top:4px}
 .phase.now .when{color:var(--blue)}
-.chk{display:flex;gap:10px;align-items:flex-start;padding:7px 0}
 .chk input{width:22px;height:22px;min-height:22px;flex:none;margin-top:2px;accent-color:var(--blue)}
-.chk.d span{color:var(--mut);text-decoration:line-through}
 .prog{height:6px;background:var(--line);border-radius:3px;margin-top:10px;overflow:hidden}
 .prog i{display:block;height:100%;background:var(--blue)}
 .ev{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:2px;background:var(--line);border:2px solid var(--line)}
@@ -84,7 +82,34 @@ td input{width:8.5em;text-align:right;padding:6px 8px;min-height:40px}
 .small{font-size:13px;color:var(--mut)}
 .rules{margin:0;padding-left:20px}
 .rules li{margin-bottom:6px}
-@media(max-width:760px){.row2,.phase{grid-template-columns:minmax(0,1fr)}.phase{gap:8px}}
+.mentor{background:var(--blue2)}
+.mgrid{display:grid;grid-template-columns:minmax(0,21em) minmax(0,1fr);gap:28px;align-items:start}
+.mgrid label{margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.chips button{background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:99px;padding:6px 14px;font:500 15px Inter,sans-serif;min-height:40px;cursor:pointer}
+.chips button:hover{border-color:var(--blue)}
+.ans{background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:18px 22px;min-height:300px;max-height:78vh;overflow-y:auto}
+.ans h4{font:700 18px/1.2 "Space Grotesk",Inter,sans-serif;margin:16px 0 6px}
+.ans h4:first-child{margin-top:0}
+.ans p{margin:6px 0}
+.ans ul,.ans ol{padding-left:22px;margin:6px 0}
+.ans li{margin-bottom:4px}
+.ans .q{background:var(--card);border-radius:6px;padding:8px 12px;margin:14px 0 8px;font-weight:500}
+.ans .alloc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;margin:10px 0;font-variant-numeric:tabular-nums}
+.ans .alloc span:nth-child(even){text-align:right;white-space:nowrap;font-weight:600}
+.busy{color:var(--mut);font-style:italic}
+.chk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:7px 0}
+.chk label{color:var(--ink);font-size:16px;margin:0;cursor:pointer}
+.chk.d label{color:var(--mut);text-decoration:line-through}
+.tb{background:none;border:1.5px solid var(--line);color:var(--blue);border-radius:99px;padding:4px 12px;font:600 13px Inter,sans-serif;min-height:34px;cursor:pointer;white-space:nowrap}
+.teach{grid-column:2/4;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:12px 16px;font-size:15px}
+.guide{counter-reset:g;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:2px;background:var(--line);border:2px solid var(--line)}
+.guide>div{background:var(--bg);padding:18px}
+.guide h3{margin-bottom:8px}
+.guide h3::before{counter-increment:g;content:counter(g) ". ";color:var(--blue)}
+.guide p,.guide li{font-size:15px}
+.guide ul{padding-left:20px;margin:6px 0}
+@media(max-width:760px){.row2,.phase,.mgrid{grid-template-columns:minmax(0,1fr)}.phase{gap:8px}.teach{grid-column:1/4}}
 @media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;align-items:center}.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px}.stack td.n{text-align:right}.fig{min-height:300px}}
 @media(prefers-reduced-motion:no-preference){.prog i,.bar i{transition:width .4s}}
 </style>
@@ -102,6 +127,24 @@ td input{width:8.5em;text-align:right;padding:6px 8px;min-height:40px}
   <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Projeção do patrimônio mês a mês"></svg></div>
   <div class="leg" style="color:#dfe4ff"><span><i style="background:#1f3dff;outline:1px solid #fff"></i>Patrimônio total (reserva + caixa + valor da empresa)</span><span><i style="background:#8fa0ff"></i>Só dinheiro líquido</span><span><i style="background:#ffd400"></i>R$ 1 milhão</span></div>
 </div></header>
+
+<section class="band mentor" id="mentor"><div class="in">
+  <h2>Mentor: o que fazer com o dinheiro deste mês</h2>
+  <p class="lead">Diga quanto você tem. O mentor lê o seu plano (fase, reserva, passos já feitos, objeções) e diz onde colocar cada real e como fazer cada passo. Pergunte o que quiser depois.</p>
+  <div class="mgrid">
+    <div>
+      <label for="mm">Mês</label><input id="mm" type="month">
+      <label for="mv">Quanto tenho para investir (R$)</label><input id="mv" type="number" min="0" step="50" value="300">
+      <div class="chips" id="chips"><button data-v="300">R$ 300</button><button data-v="1000">R$ 1.000</button><button data-v="3000">R$ 3.000</button><button data-v="10000">R$ 10.000</button></div>
+      <button class="btn" id="mgo" style="width:100%">O que eu faço com isso?</button>
+      <label for="mq" style="margin-top:22px">Pergunte qualquer coisa ao mentor</label>
+      <textarea id="mq" rows="3" placeholder="Ex.: como eu acho as primeiras 10 empresas para oferecer a auditoria?"></textarea>
+      <p style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 0"><button class="btn g" id="mqa">Perguntar</button><button class="btn g" id="mnew" hidden>Nova conversa</button></p>
+      <p class="small" id="mst">O mentor é uma IA (Claude). Ele pode errar: confira preços e regras antes de gastar.</p>
+    </div>
+    <div class="ans" id="mans" aria-live="polite"></div>
+  </div>
+</div></section>
 
 <section class="band"><div class="in">
   <h2>Seu dinheiro, mês a mês</h2>
@@ -121,6 +164,21 @@ td input{width:8.5em;text-align:right;padding:6px 8px;min-height:40px}
   <h2>Os passos, fase por fase</h2>
   <p class="lead">Siga na ordem. Marque o que fez: o plano guarda seu progresso. A fase em azul é a sua agora.</p>
   <div class="phases" id="phases"></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Como fazer uma auditoria de conta de energia, do zero</h2>
+  <p class="lead">Você não precisa saber nada hoje. Este é o roteiro que se aprende em poucas semanas. Para qualquer passo, aperte "Como fazer" na lista acima ou pergunte ao mentor.</p>
+  <div class="guide">
+    <div><h3>Aprenda a ler a conta</h3><p>Pegue a sua própria conta de luz e a de um parente que tenha comércio. Identifique:</p><ul><li><b>Grupo B</b> (baixa tensão: casas, lojas, oficinas) ou <b>Grupo A</b> (indústria com transformador próprio)</li><li>Classe (residencial, comercial, industrial, rural)</li><li>Consumo em kWh dos últimos 12 meses (o histórico vem na própria conta)</li><li>Tributos (ICMS, PIS/Cofins), bandeira tarifária e contribuição de iluminação pública</li></ul></div>
+    <div><h3>Estude o Grupo A, onde está o dinheiro</h3><ul><li><b>Demanda contratada</b> (kW): se a medida passa mais de 5% do contratado, há multa de ultrapassagem; se a contratada é alta demais, a empresa paga por algo que não usa</li><li><b>Modalidade tarifária</b>: verde ou azul. A errada custa caro todo mês</li><li><b>Energia reativa excedente</b>: aparece quando o fator de potência fica abaixo de 0,92. Resolve-se com banco de capacitores</li></ul><p>Fonte oficial: Resolução Normativa ANEEL 1.000/2021 e o site da distribuidora.</p></div>
+    <div><h3>Monte sua planilha de análise</h3><ul><li>Uma linha por mês, 12 meses: kWh ponta e fora ponta, demanda medida e contratada, reativo, valor total</li><li>Fórmulas que marcam em vermelho: ultrapassagem, demanda ociosa, multa de reativo</li><li>Depois o mentor te ajuda a ler as faturas com IA para não digitar nada</li></ul></div>
+    <div><h3>Treine em 10 contas grátis</h3><p>Peça contas a conhecidos com comércio, oficina ou indústria pequena. Analise de graça e devolva um relatório de uma página: "você paga R$ X a mais por mês por causa de Y, e se resolve assim". Isso vira o seu portfólio.</p></div>
+    <div><h3>Tenha um engenheiro parceiro</h3><p>Mudar contrato de demanda, instalar capacitores ou mexer em quadro elétrico exige profissional habilitado com ART no CREA-SC. Você faz a análise e a venda; ele assina e executa. Divida o ganho por projeto.</p></div>
+    <div><h3>Ofereça: só paga se economizar</h3><ul><li>Proposta: 30% da economia comprovada, por 12 meses</li><li>Contrato simples com o cálculo da economia definido antes (o mentor pode te ajudar com o rascunho; revise com um advogado)</li><li>Peça a autorização para falar com a distribuidora em nome do cliente</li></ul></div>
+    <div><h3>Encontre os clientes</h3><ul><li>Lista de empresas por CNAE e bairro industrial de Jaraguá, Guaramirim e Schroeder</li><li>Visite pessoalmente com uma conta de exemplo já analisada</li><li>ACIJS, núcleos setoriais e indicação dos primeiros clientes</li></ul></div>
+    <div><h3>Prepare o mercado livre</h3><p>Em cada cliente satisfeito, colha uma pré-adesão para migrar quando o mercado livre abrir para a baixa tensão (25/11/2027 para comércio e indústria). É essa lista que transforma você em empresa grande.</p></div>
+  </div>
 </div></section>
 
 <section class="band"><div class="in row2">
@@ -173,7 +231,7 @@ td input{width:8.5em;text-align:right;padding:6px 8px;min-height:40px}
 <p class="band small in" style="padding-top:0">Projeção feita com hipóteses minhas, não é garantia de resultado. Dados públicos consultados em dezembro de 2026. Confirme impostos e enquadramento com um contador antes de abrir a empresa.</p>
 <div class="save"><span id="st">Plano carregado.</span><span style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn g" id="inst" hidden>Instalar no computador</button><button class="btn" id="sv">Salvar plano</button></span></div>
 </div>
-<script id="state" type="application/json">{"ts":0,"start":"2027-01","cap":5000,"life":3000,"aud":2,"sc":"base","months":{"2027-01":2000,"2027-02":2500,"2027-03":2500,"2027-04":3000,"2027-05":3000,"2027-06":3000},"done":[],"obj":[]}</script>
+<script id="state" type="application/json">{"ts":0,"start":"2027-01","cap":5000,"life":3000,"aud":2,"sc":"base","months":{"2027-01":2000,"2027-02":2500,"2027-03":2500,"2027-04":3000,"2027-05":3000,"2027-06":3000},"done":[],"obj":[],"ai":{},"teach":{}}</script>
 <script id="app">
 {
 const PRISTINE = document.getElementById('root').outerHTML;
@@ -247,7 +305,7 @@ function sim(scKey){
     const v = (S.months[toS(n)] || 0) + (i === 0 ? S.cap : 0);
     const a = alloc(v, ph, resTarget - reserve);
     reserve = reserve*(1+sc.r) + a.res; biz += v - a.res;
-    rows.push({n, ph, v, a});
+    rows.push({n, ph, v, a, reserve});
     const f = Math.min(1.8, .5 + biz/25000) * sc.acq;
     const newA = i >= 2 ? S.aud * f : 0; aud.push(newA);
     const recA = aud.slice(-12).reduce((x,y)=>x+y,0);
@@ -327,7 +385,7 @@ function phases(){
   const cur = phaseOf(Math.max(nn, s0), Math.max(0, nn - s0));
   $('phases').innerHTML = PH.map((p, pi) => {
     const ids = p.steps.map((_, j) => p.id + '-' + j), d = ids.filter(id => S.done.includes(id)).length;
-    return `<div class="phase ${pi === cur ? 'now' : ''}"><div class="when">${p.name}<small>${p.when} · ${d} de ${ids.length} feitos</small><div class="prog"><i style="width:${d/ids.length*100}%"></i></div></div><div>${p.steps.map((t, j) => { const id = ids[j], on = S.done.includes(id); return `<label class="chk ${on?'d':''}"><input type="checkbox" data-step="${id}" ${on?'checked':''}><span style="color:var(--ink)">${t}</span></label>`; }).join('')}</div></div>`;
+    return `<div class="phase ${pi === cur ? 'now' : ''}"><div class="when">${p.name}<small>${p.when} · ${d} de ${ids.length} feitos</small><div class="prog"><i style="width:${d/ids.length*100}%"></i></div></div><div>${p.steps.map((t, j) => { const id = ids[j], on = S.done.includes(id), tc = S.teach[id]; return `<div class="chk ${on?'d':''}"><input type="checkbox" id="c-${id}" data-step="${id}" ${on?'checked':''}><label for="c-${id}">${t}</label>${AI ? `<button class="tb" data-teach="${id}">${tc ? 'Refazer guia' : 'Como fazer'}</button>` : '<span></span>'}${tc ? `<div class="teach" id="t-${id}">${md(tc)}</div>` : `<div class="teach" id="t-${id}" hidden></div>`}</div>`; }).join('')}</div></div>`;
   }).join('');
 }
 
@@ -359,7 +417,7 @@ const EV = [
 $('ev').innerHTML = EV.map(([b,p,u,src]) => `<div><b>${b}</b><p>${p}</p><a href="${u}" target="_blank" rel="noopener">Fonte: ${src}</a></div>`).join('') + '<div><b>Já validado</b><p>Quando o varejo de energia abriu no Reino Unido, empresas novas e focadas em atendimento e tecnologia cresceram até virar as maiores do país. A abertura brasileira repete esse momento, e a regional é onde o pioneiro local ganha.</p></div>';
 
 function all(){
-  R = sim(S.sc); kpis(R); draw(); table(); phases(); objs();
+  R = sim(S.sc); kpis(R); draw(); table(); phases(); objs(); if (typeof preview === 'function' && $('mm').value) preview();
   document.querySelectorAll('[data-sc]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sc === S.sc));
 }
 function fill(){ $('start').value = S.start; $('cap').value = S.cap; $('life').value = S.life; $('aud').value = S.aud; }
@@ -387,7 +445,142 @@ $('sv').addEventListener('click', async () => {
   catch (e) { $('st').textContent = 'Não consegui salvar agora (' + (e && e.code || 'erro') + '). Suas mudanças continuam neste navegador.'; }
 });
 
-fill(); all();
+S.ai = S.ai || {}; S.teach = S.teach || {};
+let AI = null, conv = [], busy = false, ctl = null;
+
+function md(t){
+  const lines = String(t).split('\n'); let h = '', list = '';
+  const inl = x => esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  const close = () => { if (list) { h += '</' + list + '>'; list = ''; } };
+  for (const raw of lines){
+    const l = raw.trim();
+    if (!l) { close(); continue; }
+    let m;
+    if ((m = l.match(/^#{1,4}\s+(.*)/))) { close(); h += '<h4>' + inl(m[1]) + '</h4>'; }
+    else if ((m = l.match(/^[-*•]\s+(.*)/))) { if (list !== 'ul') { close(); h += '<ul>'; list = 'ul'; } h += '<li>' + inl(m[1]) + '</li>'; }
+    else if ((m = l.match(/^\d+[.)]\s+(.*)/))) { if (list !== 'ol') { close(); h += '<ol>'; list = 'ol'; } h += '<li>' + inl(m[1]) + '</li>'; }
+    else { close(); h += '<p>' + inl(l) + '</p>'; }
+  }
+  close(); return h;
+}
+
+function ctx(k, v){
+  const n = toN(k), s0 = toN(S.start), i = Math.max(0, n - s0), ph = PH[phaseOf(n, i)];
+  const row = R.rows.find(r => r.n === n), resNow = row ? row.reserve - row.a.res : 0;
+  const done = PH.flatMap(p => p.steps.map((t, j) => [p.id + '-' + j, t])).filter(([id]) => S.done.includes(id)).map(([,t]) => '- ' + t);
+  const todo = ph.steps.filter((t, j) => !S.done.includes(ph.id + '-' + j)).map(t => '- ' + t);
+  return `Você é o mentor pessoal de negócios de uma pessoa em Jaraguá do Sul (SC) que quer construir uma gestora de energia e chegar ao primeiro R$ 1 milhão. Fale em português do Brasil, direto, como um mentor experiente e honesto, frases curtas.
+
+O PLANO
+- Fase 0 Fundação (meses 1-2): CNPJ, reserva, cursos (NR-10, faturamento de energia), parceiro engenheiro com CREA, ACIJS, Sebrae, lista de empresas.
+- Fase 1 Auditoria de contas de luz (meses 3-8): analisa conta grátis, cobra 30% da economia por 12 meses; procura reativo excedente, demanda contratada errada, modalidade tarifária errada, cobranças indevidas; colhe pré-adesão ao mercado livre.
+- Fase 2 Eficiência e solar (até out/2027): bancos de capacitores, monitoramento/limpeza de usinas solares existentes (R$ 190/mês), parceria com comercializadora varejista.
+- Fase 3 Abertura do mercado livre para comércio e indústria em baixa tensão em 25/11/2027 (Lei 15.269/2025, Decreto 13.097/2026): migrar clientes, vendedores comissionados, painel online.
+- Fase 4 Escala a partir de 25/11/2028 (residências podem migrar): produto digital, baterias como serviço, expansão regional.
+Regras: manter o emprego até o negócio pagar 1,5x o salário por 3 meses; reserva de 6 meses de custo de vida no Tesouro Selic antes de arriscar; nenhum empréstimo (Selic 13,75%); vender antes de comprar; lucro fica na empresa nos 3 primeiros anos.
+
+SITUAÇÃO DA PESSOA
+- Mês: ${lab(n)} (${i + 1}º mês do plano). Fase atual: ${ph.name}.
+- Custo de vida: ${brl(S.life)}/mês. Meta da reserva: ${brl(S.life * 6)}. Reserva estimada antes deste mês: ${brl(resNow)}.
+- Dinheiro disponível para investir agora: ${brl(v)}.
+- Divisão automática sugerida pelo app para este valor: ${Object.entries(alloc(v, phaseOf(n, i), S.life * 6 - resNow)).filter(([, x]) => x > 0).map(([b, x]) => (b === 'res' ? 'Reserva' : BK.find(z => z[0] === b)[1]) + ' ' + brl(x)).join('; ')}.
+- Passos já feitos:
+${done.join('\n') || '- nenhum ainda'}
+- Passos pendentes desta fase:
+${todo.join('\n') || '- todos feitos'}
+- Objeções que a pessoa registrou: ${S.obj.map(o => o.t).join(' | ') || 'nenhuma'}
+- A pessoa diz que não sabe nada de energia ainda: ensine do zero, sem jargão sem explicar.
+
+FORMATO: texto simples com títulos começando por "## ", listas com "- " ou "1. ", negrito com **. Nada de tabelas. Sem introdução longa.`;
+}
+
+const PLAN_ASK = v => `Tenho ${brl(v)} para investir neste mês. Diga exatamente o que fazer com esse dinheiro.
+
+Responda com estas seções:
+## Para onde vai cada real
+Lista de ações concretas com o valor em R$ de cada uma; a soma tem que dar exatamente ${brl(v)}. Se a reserva não estiver completa, uma parte vai para ela no Tesouro Selic. Use preços realistas do Brasil (diga "cerca de"). Se o valor for pequeno, diga com honestidade o que dá e o que não dá, e use alternativas gratuitas (cursos gratuitos do Sebrae e do SENAI, materiais da ANEEL, aluguel em vez de compra).
+## Faça hoje
+A primeira ação, ensinada passo a passo (onde clicar, quem procurar, o que falar), em até 8 passos.
+## Esta semana
+3 a 5 tarefas que não custam dinheiro e avançam a fase atual.
+## Não gaste com
+2 ou 3 armadilhas comuns nesta fase.
+Não recomende ações da bolsa, cripto ou apostas.`;
+
+function showAns(h){ $('mans').innerHTML = h; }
+function renderConv(stream){
+  let h = '';
+  conv.forEach((m, i) => { if (m.role === 'user') { if (i > 0) h += '<div class="q">' + esc(m.show || m.content) + '</div>'; } else h += md(m.content); });
+  if (stream !== undefined) h += stream ? md(stream) : '<p class="busy">Pensando…</p>';
+  showAns(h);
+}
+function preview(){
+  if (busy) return;
+  const k = $('mm').value, v = +$('mv').value || 0;
+  if (S.ai[k] && conv.length === 0) { showAns('<p class="small">Recomendação salva para ' + esc(lab(toN(k))) + ' (' + esc(brl(S.ai[k].v)) + '):</p>' + md(S.ai[k].t)); return; }
+  if (conv.length) return;
+  const n = toN(k), s0 = toN(S.start), i = Math.max(0, n - s0), row = R.rows.find(r => r.n === n), resNow = row ? row.reserve - row.a.res : 0;
+  const a = alloc(v, phaseOf(n, i), S.life * 6 - resNow);
+  showAns('<h4>Divisão rápida de ' + esc(brl(v)) + ' em ' + esc(lab(n)) + '</h4><div class="alloc">' + Object.entries(a).filter(([, x]) => x > 0).map(([b, x]) => '<span>' + esc(b === 'res' ? 'Reserva no Tesouro Selic' : BK.find(z => z[0] === b)[1]) + '</span><span>' + esc(brl(x)) + '</span>').join('') + '</div><p>Fase: <b>' + esc(PH[phaseOf(n, i)].name) + '</b>. ' + esc(PH[phaseOf(n, i)].buy) + '</p>' + (AI ? '<p class="small">Aperte "O que eu faço com isso?" para o mentor transformar isso em ações e te ensinar o primeiro passo.</p>' : '<p class="small">O mentor com IA funciona quando o app é aberto pelo Claude.</p>'));
+}
+async function ask(msgs, onDone){
+  if (!AI || busy) return;
+  busy = true; ctl = new AbortController(); setBusy(true);
+  try {
+    const r = await AI(msgs.map(m => ({role: m.role, content: m.content})), {signal: ctl.signal, cache: false, modelTier: 'default', onText: ({text}) => onDone(text, false)});
+    onDone(r.text, true);
+  } catch (e) {
+    if (e && e.code === 'not_granted') { AI = null; $('mst').textContent = 'O mentor não tem permissão neste navegador.'; setAI(); }
+    else if (e && e.code === 'rate_limited') $('mst').textContent = 'Muitas perguntas seguidas. Espere um minuto e tente de novo.';
+    else $('mst').textContent = 'O mentor não respondeu agora. Tente de novo.';
+    if (e && e.text) onDone(e.text, true); else onDone('', 'fail');
+  } finally { busy = false; setBusy(false); }
+}
+function setBusy(b){ ['mgo','mqa'].forEach(id => $(id).disabled = b); $('mgo').textContent = b ? 'O mentor está escrevendo…' : 'O que eu faço com isso?'; }
+function setAI(){ ['mgo','mqa','mq'].forEach(id => $(id).hidden = !AI); document.querySelector('label[for=mq]').hidden = !AI; phases(); preview(); }
+
+$('mgo').addEventListener('click', () => {
+  const k = $('mm').value, v = +$('mv').value || 0; if (!/^\d{4}-\d{2}$/.test(k) || v <= 0) { $('mst').textContent = 'Escolha o mês e um valor maior que zero.'; return; }
+  conv = [{role: 'user', content: ctx(k, v) + '\n\n' + PLAN_ASK(v)}]; $('mnew').hidden = false;
+  ask(conv, (t, fin) => { if (fin === 'fail') { conv = []; preview(); return; } if (!fin) return renderConv(t); conv.push({role: 'assistant', content: t}); renderConv(); S.ai[k] = {v, t}; touch(); });
+});
+$('mqa').addEventListener('click', () => {
+  const q = $('mq').value.trim(); if (!q) return;
+  const k = /^\d{4}-\d{2}$/.test($('mm').value) ? $('mm').value : S.start, v = +$('mv').value || 0;
+  if (!conv.length) conv = [{role: 'user', content: ctx(k, v) + '\n\nPergunta da pessoa: ' + q, show: q}];
+  else conv.push({role: 'user', content: q});
+  if (conv.length === 1) conv[0].show = q;
+  $('mq').value = ''; $('mnew').hidden = false;
+  if (conv.length === 1) showAns('<div class="q">' + esc(q) + '</div><p class="busy">Pensando…</p>');
+  const firstQ = conv.length === 1;
+  ask(conv, (t, fin) => { if (fin === 'fail') { conv.pop(); return renderConv(); }
+    const pre = firstQ ? '<div class="q">' + esc(q) + '</div>' : '';
+    if (!fin) { if (firstQ) showAns(pre + (t ? md(t) : '<p class="busy">Pensando…</p>')); else renderConv(t); return; }
+    conv.push({role: 'assistant', content: t}); if (firstQ) showAns(pre + md(t)); else renderConv(); });
+});
+$('mq').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('mqa').click(); });
+$('mnew').addEventListener('click', () => { if (ctl && busy) ctl.abort(); conv = []; $('mnew').hidden = true; preview(); });
+$('chips').addEventListener('click', e => { const v = e.target.dataset.v; if (v) { $('mv').value = v; conv = []; $('mnew').hidden = true; preview(); } });
+['mm','mv'].forEach(id => $(id).addEventListener('input', () => { if (!conv.length) preview(); }));
+
+$('phases').addEventListener('click', e => {
+  const id = e.target.dataset.teach; if (!id || busy) return;
+  if (!AI) return;
+  const [pid, j] = id.split('-'), p = PH.find(x => x.id === pid), step = p.steps[+j], box = $('t-' + id);
+  box.hidden = false; box.innerHTML = '<p class="busy">O mentor está preparando o guia…</p>';
+  const k = /^\d{4}-\d{2}$/.test($('mm').value) ? $('mm').value : S.start;
+  const msg = ctx(k, +$('mv').value || 0) + `\n\nMe ensine a fazer este passo da fase "${p.name}", do zero, como se eu nunca tivesse feito nada parecido:\n"${step}"\n\nResponda com:\n## O que é e por que importa\n2 ou 3 frases.\n## Passo a passo\nDe 5 a 10 passos numerados, bem práticos: onde ir, sites, quem procurar, o que falar (com um exemplo de frase quando for conversa), quanto custa mais ou menos e quanto tempo leva.\n## Como saber que terminou\n1 ou 2 frases.\n## Erros comuns\n2 ou 3 itens.`;
+  ask([{role: 'user', content: msg}], (t, fin) => {
+    if (fin === 'fail') { box.innerHTML = '<p class="small">Não consegui gerar o guia agora. Tente de novo.</p>'; return; }
+    if (!fin) { box.innerHTML = t ? md(t) : '<p class="busy">O mentor está preparando o guia…</p>'; return; }
+    S.teach[id] = t; touch();
+  });
+});
+
+$('mm').value = (() => { const d = new Date(), n = Math.max(toN(S.start), d.getFullYear() * 12 + d.getMonth()); return toS(n); })();
+$('mv').value = S.months[$('mm').value] || 300;
+fill(); all(); preview();
+(async () => { try { AI = await (window.claude?.use?.('sample') ?? null); } catch (e) { AI = null; } setAI(); })();
 if (dirty) $('st').textContent = 'Você tem alterações deste navegador ainda não salvas no plano.';
 (async () => { try { const d = await (window.claude?.use?.('desktop') ?? null); const st = await d?.install?.state?.(); if (st === 'available') { $('inst').hidden = false; $('inst').onclick = () => d.install.request(); } else if (st === 'installed' && d.install.open) { $('inst').hidden = false; $('inst').textContent = 'Abrir app'; $('inst').onclick = () => d.install.open(); } } catch(e){} })();
 }
