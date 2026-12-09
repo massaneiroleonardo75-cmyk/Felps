@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plano Primeiro Milhão</title>
+<meta name="claude:search" content="Planejador pessoal para construir uma empresa de gestão de energia em Jaraguá do Sul até o primeiro milhão. A pessoa informa quanto dinheiro tem em cada mês e o app divide o valor entre reserva e negócio, projeta o patrimônio em gráfico e mostra as fases, os passos e as pesquisas que sustentam o plano. Parece uma conta de luz azul com histórico mensal e checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style id="css">
+/* VOICE work: a money tool, newspaper-graphics calm, one finding at the top
+   IDEA a conta de energia: blue header field, histogram of months, itemised lines
+   PICTURE the patrimony curve climbing to the R$ 1 mi line, with the two market-opening dates marked
+   COLOUR white ground, ink, electric blue field #1f3dff, signal yellow #ffd400 only for the million
+   TYPE Space Grotesk 700 + Inter
+   LAYOUT blue band: title + 4 figures over a full-width chart; then month table, steps, numbers, evidence, objections; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0f1a);--ink:light-dark(#10131c,#eef0f6);--mut:light-dark(#5b6170,#9aa1b4);--line:light-dark(#e3e5ec,#262b3d);--blue:#1f3dff;--blue2:light-dark(#e9edff,#161d45);--yel:#ffd400;--card:light-dark(#f6f7fb,#131829)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px;text-wrap:balance}
+h3{font-size:19px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.top{background:var(--blue);color:#fff}
+.top p{color:#dfe4ff;max-width:68ch;margin:10px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:2px;margin:24px 0 18px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.18)}
+.kpi{background:var(--blue);padding:14px 16px}
+.kpi b{display:block;font:700 clamp(22px,2.6vw,30px)/1.1 "Space Grotesk",sans-serif}
+.kpi span{font-size:14px;color:#dfe4ff}
+.kpi.m b{color:var(--yel)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seg button{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5);border-radius:99px;padding:8px 16px;font:500 15px Inter,sans-serif;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--blue);border-color:#fff}
+.fig{position:relative;min-height:360px;background:#fff;border-radius:6px;margin-top:14px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px Inter,sans-serif;fill:#10131c;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.lead{color:var(--mut);max-width:70ch;margin:4px 0 20px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
+input,textarea,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px;width:100%}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:6px;padding:10px 18px;font:600 15px Inter,sans-serif;min-height:44px;cursor:pointer}
+.btn.g{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.btn:hover{filter:brightness(1.08)}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:14px;margin-bottom:22px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-weight:600;text-align:left;color:var(--mut);font-size:13px;padding:8px;border-bottom:1.5px solid var(--ink)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td input{width:8.5em;text-align:right;padding:6px 8px;min-height:40px}
+.bar{display:flex;height:14px;border-radius:3px;overflow:hidden;min-width:120px;background:var(--line)}
+.bar i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mut);margin:10px 0 0}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.buy{font-size:14px;color:var(--mut);max-width:34ch}
+.ph{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--blue2);color:var(--ink);white-space:nowrap}
+.x{background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer;min-width:40px;min-height:40px}
+.phases{display:grid;gap:14px}
+.phase{display:grid;grid-template-columns:13em minmax(0,1fr);gap:20px;padding:18px 0;border-top:1.5px solid var(--ink)}
+.phase .when{font:700 17px "Space Grotesk",sans-serif}
+.phase .when small{display:block;font:400 14px Inter,sans-serif;color:var(--mut);margin-top:4px}
+.phase.now .when{color:var(--blue)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:7px 0}
+.chk input{width:22px;height:22px;min-height:22px;flex:none;margin-top:2px;accent-color:var(--blue)}
+.chk.d span{color:var(--mut);text-decoration:line-through}
+.prog{height:6px;background:var(--line);border-radius:3px;margin-top:10px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--blue)}
+.ev{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:2px;background:var(--line);border:2px solid var(--line)}
+.ev div{background:var(--bg);padding:16px}
+.ev b{display:block;font:700 26px/1.1 "Space Grotesk",sans-serif;color:var(--blue);margin-bottom:6px}
+.ev p{margin:0 0 8px;font-size:15px}
+.ev a{font-size:13px;color:var(--mut)}
+.alt{background:var(--card)}
+.ue td:first-child{color:var(--mut)}
+.obj{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.obj p{margin:0;flex:1;white-space:pre-wrap}
+.save{position:sticky;bottom:0;z-index:5;background:var(--ink);color:var(--bg);padding:10px max(5vw,16px);display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.save .btn{background:var(--yel);color:#10131c}
+.small{font-size:13px;color:var(--mut)}
+.rules{margin:0;padding-left:20px}
+.rules li{margin-bottom:6px}
+@media(max-width:760px){.row2,.phase{grid-template-columns:minmax(0,1fr)}.phase{gap:8px}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;align-items:center}.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px}.stack td.n{text-align:right}.fig{min-height:300px}}
+@media(prefers-reduced-motion:no-preference){.prog i,.bar i{transition:width .4s}}
+</style>
+</head>
+<body>
+<div id="root">
+<header class="band top"><div class="in">
+  <h1 id="headline">Gestora de energia em Jaraguá do Sul: seu caminho até R$ 1 milhão</h1>
+  <p>A tese: em <b>25/11/2027</b> comércios e indústrias de baixa tensão poderão escolher de quem compram energia; em <b>25/11/2028</b>, todas as casas. Quem chegar antes com carteira de clientes em Jaraguá vira o pioneiro local. Você começa barato auditando contas de luz, e cada cliente vira cliente do mercado livre depois.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="seg" role="group" aria-label="Cenário">
+    <span style="margin-right:6px">Cenário:</span>
+    <button data-sc="pess">Pessimista</button><button data-sc="base">Base</button><button data-sc="otim">Otimista</button>
+  </div>
+  <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Projeção do patrimônio mês a mês"></svg></div>
+  <div class="leg" style="color:#dfe4ff"><span><i style="background:#1f3dff;outline:1px solid #fff"></i>Patrimônio total (reserva + caixa + valor da empresa)</span><span><i style="background:#8fa0ff"></i>Só dinheiro líquido</span><span><i style="background:#ffd400"></i>R$ 1 milhão</span></div>
+</div></header>
+
+<section class="band"><div class="in">
+  <h2>Seu dinheiro, mês a mês</h2>
+  <p class="lead">Coloque quanto você pode tirar do bolso em cada mês. Eu divido entre a sua reserva pessoal e o negócio, conforme a fase do plano. Os valores que já estão aí são exemplo: troque pelos seus.</p>
+  <div class="set">
+    <div><label for="start">Mês de início</label><input id="start" type="month"></div>
+    <div><label for="cap">Dinheiro que já tenho guardado (R$)</label><input id="cap" type="number" min="0" step="100"></div>
+    <div><label for="life">Meu custo de vida por mês (R$)</label><input id="life" type="number" min="0" step="100"></div>
+    <div><label for="aud">Auditorias que você fecha por mês</label><input id="aud" type="number" min="0" max="20" step="0.5"></div>
+  </div>
+  <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Mês</th><th>Fase</th><th class="n">Você tem</th><th class="n">Reserva</th><th>Divisão do negócio</th><th>O que fazer com o dinheiro</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="leg" id="leg"></div>
+  <p style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="addm">+ Adicionar próximo mês</button><button class="btn g" id="add6">+ 6 meses com o mesmo valor</button></p>
+</div></section>
+
+<section class="band alt"><div class="in">
+  <h2>Os passos, fase por fase</h2>
+  <p class="lead">Siga na ordem. Marque o que fez: o plano guarda seu progresso. A fase em azul é a sua agora.</p>
+  <div class="phases" id="phases"></div>
+</div></section>
+
+<section class="band"><div class="in row2">
+  <div>
+    <h2>De onde vem o dinheiro</h2>
+    <p class="lead">Cinco fontes de receita entram em sequência. As três primeiras pagam as contas até a abertura do mercado; as duas últimas fazem a empresa ficar grande.</p>
+    <div class="scroll"><table class="ue"><thead><tr><th>Fonte</th><th class="n">Começa</th><th class="n">Preço</th></tr></thead><tbody id="ue"></tbody></table></div>
+  </div>
+  <div>
+    <h2>Regras do plano</h2>
+    <p class="lead">Não negocie estas regras. Elas evitam o erro que fecha a maioria dos pequenos negócios.</p>
+    <ol class="rules">
+      <li>Mantenha seu emprego até o negócio pagar 1,5× o seu salário por 3 meses seguidos.</li>
+      <li>Reserva de 6 meses de custo de vida no Tesouro Selic antes de arriscar o resto. Ela não é dinheiro do negócio.</li>
+      <li>Nada de empréstimo com a Selic em 13,75%. Cresça com o caixa dos clientes.</li>
+      <li>Todo lucro dos primeiros 3 anos fica na empresa. Seu salário é o pró-labore fixo.</li>
+      <li>Venda antes de comprar: só compre equipamento quando já tiver o cliente que vai usá-lo.</li>
+      <li>Cada cliente de auditoria assina uma pré-adesão ao mercado livre. Essa lista é o seu ativo mais valioso.</li>
+      <li>Revise este plano no dia 1 de cada mês: atualize valores, marque passos, ajuste o cenário.</li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="in">
+  <h2>Por que isso, e por que em Jaraguá</h2>
+  <p class="lead">O que a pesquisa mostrou. Mistura um modelo já validado (gestão e auditoria de energia, varejo de energia em mercados que abriram) com três tendências que se cruzam agora.</p>
+  <div class="ev" id="ev"></div>
+</div></section>
+
+<section class="band"><div class="in row2">
+  <div>
+    <h2>Suas objeções</h2>
+    <p class="lead">Discorda de algo? Escreva aqui. Quando quiser, me mande esta lista que eu ajusto o plano.</p>
+    <textarea id="objt" rows="3" placeholder="Ex.: não sou eletricista, posso fazer mesmo assim?"></textarea>
+    <p><button class="btn" id="obja">Registrar objeção</button></p>
+    <div id="objl"></div>
+  </div>
+  <div>
+    <h2>O que pode dar errado</h2>
+    <p class="lead">Riscos reais, e a resposta do plano para cada um.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Risco</th><th>Resposta</th></tr></thead><tbody>
+      <tr><td>A abertura atrasa por regulação da ANEEL</td><td>Auditoria, reativo e O&amp;M solar já dão lucro sem ela.</td></tr>
+      <tr><td>Grandes comercializadoras chegam com preço baixo</td><td>Você vende presença local, atendimento e a economia já provada na auditoria.</td></tr>
+      <tr><td>Falta de formação técnica</td><td>Sócio ou parceiro engenheiro eletricista com CREA assina as ART.</td></tr>
+      <tr><td>Juros altos por mais tempo</td><td>Melhor para a sua reserva; o plano não usa dívida.</td></tr>
+      <tr><td>Crescimento mais lento</td><td>Use o cenário pessimista como meta mínima.</td></tr>
+    </tbody></table></div>
+  </div>
+</div></section>
+<p class="band small in" style="padding-top:0">Projeção feita com hipóteses minhas, não é garantia de resultado. Dados públicos consultados em dezembro de 2026. Confirme impostos e enquadramento com um contador antes de abrir a empresa.</p>
+<div class="save"><span id="st">Plano carregado.</span><span style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn g" id="inst" hidden>Instalar no computador</button><button class="btn" id="sv">Salvar plano</button></span></div>
+</div>
+<script id="state" type="application/json">{"ts":0,"start":"2027-01","cap":5000,"life":3000,"aud":2,"sc":"base","months":{"2027-01":2000,"2027-02":2500,"2027-03":2500,"2027-04":3000,"2027-05":3000,"2027-06":3000},"done":[],"obj":[]}</script>
+<script id="app">
+{
+const PRISTINE = document.getElementById('root').outerHTML;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
+const brlK = v => Math.abs(v) >= 1e6 ? 'R$ ' + (v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1}) + ' mi' : Math.abs(v) >= 1e3 ? 'R$ ' + Math.round(v/1e3) + ' mil' : brl(v);
+const MN = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const toN = s => { const [y,m] = s.split('-').map(Number); return y*12 + m - 1; };
+const toS = n => Math.floor(n/12) + '-' + String(n%12 + 1).padStart(2,'0');
+const lab = n => MN[n%12] + '/' + String(Math.floor(n/12)).slice(2);
+const OPEN1 = 2027*12 + 10, OPEN2 = 2028*12 + 10;
+
+let S = JSON.parse($('state').textContent);
+let dirty = false;
+try { const d = JSON.parse(localStorage.getItem('plano1mi') || 'null'); if (d && d.ts > S.ts) { S = d; dirty = true; } } catch (e) {}
+
+const PH = [
+ {id:'F0', name:'Fundação', when:'Meses 1 e 2', w:{form:35,legal:25,ferr:25,mkt:15}, buy:'Contador e CNPJ, curso NR-10 e de tarifação, notebook se não tiver.', steps:[
+  'Abrir CNPJ (ME no Simples Nacional) com contador; definir o CNAE de consultoria em energia com ele',
+  'Separar a reserva de 6 meses de custo de vida no Tesouro Selic',
+  'Fazer NR-10 e um curso de faturamento de energia: Grupo A e B, demanda contratada, tarifa verde e azul, energia reativa',
+  'Fechar parceria com engenheiro eletricista com CREA para assinar ART (ou trazer como sócio)',
+  'Associar-se à ACIJS e marcar atendimento no Sebrae SC',
+  'Montar lista de 200 empresas de Jaraguá, Guaramirim e Schroeder: têxtil, metalmecânica, alimentos, plásticos']},
+ {id:'F1', name:'Auditoria de contas', when:'Meses 3 a 8', w:{ferr:20,mkt:40,form:10,giro:30}, buy:'Analisador de qualidade de energia (alugue antes de comprar), anúncios locais, visitas.', steps:[
+  'Lançar a oferta: "analiso sua conta de luz de graça e só cobro se você economizar" (30% da economia por 12 meses)',
+  'Meta semanal: 8 contas analisadas, 2 reuniões, 1 proposta',
+  'Procurar multa de reativo excedente, demanda contratada errada, modalidade tarifária errada e cobranças indevidas',
+  'Fechar parceria com advogado tributarista para recuperação de tributos na conta (ele cobra êxito, você indica)',
+  'Automatizar a leitura das faturas com IA (OCR + planilha) para analisar 100 contas por mês sozinho',
+  'Em todo fechamento, colher a pré-adesão ao mercado livre de 2027']},
+ {id:'F2', name:'Eficiência e solar', when:'Mês 9 até out/2027', w:{ferr:35,mkt:35,giro:30}, buy:'Estoque mínimo de capacitores só com pedido fechado, kit de limpeza e drone/termovisor para usinas.', steps:[
+  'Vender e instalar bancos de capacitores para quem paga multa de reativo (linha de fabricante local via distribuidor)',
+  'Criar o plano de monitoramento e limpeza de usinas solares já instaladas (R$ 190/mês)',
+  'Com o Fio B subindo para 75% em 2027, focar em quem já tem solar, não em vender usina nova',
+  'Cadastrar-se como parceiro/agente de uma comercializadora varejista habilitada na CCEE',
+  'Chegar a 60 pré-adesões assinadas antes de 25/11/2027',
+  'Publicar 2 casos reais de economia por mês no LinkedIn e Instagram, com autorização do cliente']},
+ {id:'F3', name:'Abertura do mercado livre', when:'25/11/2027 a out/2028', w:{mkt:45,tec:25,giro:30}, buy:'Dois vendedores comissionados, painel online do cliente, evento na ACIJS.', steps:[
+  'No dia 25/11/2027, migrar todas as pré-adesões de comércio e indústria',
+  'Contratar 2 consultores comerciais com comissão; você vira gestor',
+  'Lançar painel online do cliente: consumo, economia mensal e alertas',
+  'Estudar com contador e advogado a habilitação própria como comercializadora varejista (exige garantias)',
+  'Preparar o produto residencial digital para 25/11/2028']},
+ {id:'F4', name:'Escala', when:'A partir de 25/11/2028', w:{tec:30,mkt:30,giro:40}, buy:'Aquisição online de residências, piloto de baterias, garantias da comercializadora.', steps:[
+  'Abrir para residências: cadastro 100% online, foco nos bairros de Jaraguá primeiro',
+  'Piloto de baterias como serviço (corte de pico) para 3 indústrias',
+  'Expandir para Corupá, Massaranduba, Joinville e Blumenau',
+  'Criar holding e conselho consultivo; avaliar sócio investidor só se acelerar 2×',
+  'Sair da operação do dia a dia: diretor comercial e diretor técnico']}
+];
+const BK = [['form','Formação','#7f8bff'],['legal','Legal e contador','#b6bdd6'],['ferr','Ferramentas','#10131c'],['mkt','Marketing e vendas','#1f3dff'],['giro','Capital de giro','#9fb0c8'],['tec','Tecnologia','#5b6170']];
+const SC = {pess:{acq:.45,mult:1.5,r:.007},base:{acq:.85,mult:3,r:.0085},otim:{acq:1.2,mult:4,r:.009}};
+
+function phaseOf(n, i){ if (i < 2) return 0; if (n < OPEN1) return i < 8 ? 1 : 2; if (n < OPEN2) return 3; return 4; }
+
+function alloc(v, ph, gap){
+  const res = gap > 0 ? Math.min(v*.4, gap) : v*.1;
+  const rest = v - res, w = PH[ph].w, o = {res};
+  BK.forEach(([k]) => o[k] = rest * (w[k]||0) / 100);
+  return o;
+}
+
+function sim(scKey){
+  const sc = SC[scKey], s0 = toN(S.start), resTarget = S.life*6;
+  let reserve = 0, cash = 0, biz = 0, om = 0, wait = 0, mlc = 0, res = 0, bat = 0;
+  const aud = [], out = [], rows = [];
+  for (let i = 0; i < 120; i++){
+    const n = s0 + i, ph = phaseOf(n, i);
+    const v = (S.months[toS(n)] || 0) + (i === 0 ? S.cap : 0);
+    const a = alloc(v, ph, resTarget - reserve);
+    reserve = reserve*(1+sc.r) + a.res; biz += v - a.res;
+    rows.push({n, ph, v, a});
+    const f = Math.min(1.8, .5 + biz/25000) * sc.acq;
+    const newA = i >= 2 ? S.aud * f : 0; aud.push(newA);
+    const recA = aud.slice(-12).reduce((x,y)=>x+y,0);
+    const cap = i >= 4 ? 1.2*f : 0;
+    om = om*.985 + (i >= 6 ? 2*f : 0);
+    if (n < OPEN1 && i >= 5) wait += S.aud*1.6*f;
+    if (n === OPEN1 || (i === 0 && n > OPEN1)) { mlc += wait*.6; wait = 0; }
+    if (n >= OPEN1) mlc = mlc*.985 + 6*f*Math.min(2.5, 1 + .04*(n-OPEN1));
+    if (n >= OPEN2) res = res*.985 + 30*f*Math.min(3, 1 + .04*(n-OPEN2));
+    if (n >= OPEN2 + 2) bat = bat*.99 + .8*f;
+    const mrr = recA*180 + om*190 + mlc*160 + res*22 + bat*1100;
+    const rev = newA*1200 + cap*3500 + mrr;
+    const cost = rev*.45 + 1500 + 2500*Math.floor(rev/40000);
+    cash = cash*(1+sc.r) + rev - cost;
+    const val = Math.max(0, sc.mult * 12 * (mrr*.5 - 1500 - 2500*Math.floor(rev/40000)));
+    out.push({n, liq: reserve + Math.max(cash,0), tot: reserve + cash + val, rev, mrr, cli: Math.round(recA + om + mlc + res + bat)});
+  }
+  return {out, rows};
+}
+
+function kpis(r){
+  const o = r.out, hit = o.find(x => x.tot >= 1e6), y5 = o[59], s0 = toN(S.start);
+  const now = new Date(), nn = now.getFullYear()*12 + now.getMonth();
+  const ph = PH[phaseOf(Math.max(nn, s0), Math.max(0, nn - s0))];
+  const inv = Object.values(S.months).reduce((a,b)=>a+(+b||0),0) + S.cap;
+  $('kpis').innerHTML = [
+    ['m', hit ? lab(hit.n) : 'após 10 anos', hit ? '1º milhão, em ' + (Math.ceil((hit.n - s0 + 1)/12*10)/10).toLocaleString('pt-BR') + ' anos' : 'aumente valores ou o ritmo de auditorias'],
+    ['', brlK(y5.tot), 'patrimônio em 5 anos'],
+    ['', brlK(y5.rev) + '/mês', 'faturamento no mês 60, ' + y5.cli.toLocaleString('pt-BR') + ' clientes'],
+    ['', brl(inv), 'você investe nos meses preenchidos'],
+    ['', ph.name, 'fase atual']
+  ].map(([c,b,s]) => `<div class="kpi ${c}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  $('headline').textContent = hit ? `Gestora de energia em Jaraguá do Sul: R$ 1 milhão em ${lab(hit.n)}` : 'Gestora de energia em Jaraguá do Sul: seu caminho até R$ 1 milhão';
+}
+
+let R;
+const s = $('chart');
+function draw(){
+  if (!R) return;
+  const W = s.clientWidth, H = s.clientHeight, L = W < 520 ? 58 : 66, T = 18, B = 34, Rm = 16;
+  const o = R.out.slice(0, 72), max = Math.max(1.25e6, ...o.map(x=>x.tot)) * 1.05, min = Math.min(0, ...o.map(x=>x.tot));
+  const x = i => L + i/(o.length-1)*(W-L-Rm), y = v => T + (1 - (v-min)/(max-min))*(H-T-B);
+  const steps = [0,.25,.5,.75,1].map(k => min + (max-min)*k);
+  let g = steps.map(v => `<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="#e3e5ec"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${esc(brlK(v).replace('R$ ',''))}</text>`).join('');
+  const every = W < 520 ? 12 : 6;
+  o.forEach((p,i) => { if (i % every === 0) g += `<text x="${x(i)}" y="${H-10}" text-anchor="middle">${esc(lab(p.n))}</text>`; });
+  [[OPEN1,'Comércio e indústria livres',14],[OPEN2,'Casas livres',32]].forEach(([n,t,dy]) => { const i = n - o[0].n; if (i > 0 && i < o.length) g += `<line x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H-B}" stroke="#1f3dff" stroke-dasharray="3 4"/>` + (W > 520 ? `<text x="${x(i)+6}" y="${T+dy}">${t}</text>` : ''); });
+  const area = 'M' + o.map((p,i)=>x(i)+','+y(p.tot)).join('L') + `L${x(o.length-1)},${y(min)}L${L},${y(min)}Z`;
+  const liq = 'M' + o.map((p,i)=>x(i)+','+y(p.liq)).join('L');
+  g += `<path d="${area}" fill="#1f3dff" fill-opacity=".9"/><path d="${liq}" fill="none" stroke="#8fa0ff" stroke-width="2.5"/>`;
+  g += `<line x1="${L}" x2="${W-Rm}" y1="${y(1e6)}" y2="${y(1e6)}" stroke="#ffd400" stroke-width="3"/>`;
+  const hi = o.findIndex(p => p.tot >= 1e6);
+  if (hi >= 0){ const cx = x(hi), cy = y(1e6), left = cx > W*.6; g += `<circle cx="${cx}" cy="${cy}" r="7" fill="#ffd400" stroke="#10131c" stroke-width="2"/><text x="${left?cx-12:cx+12}" y="${cy-12}" text-anchor="${left?'end':'start'}" font-weight="600">R$ 1 mi em ${esc(lab(o[hi].n))}</text>`; }
+  else g += `<text x="${W-Rm}" y="${y(1e6)-8}" text-anchor="end">R$ 1 milhão</text>`;
+  s.innerHTML = g;
+}
+const ro = new ResizeObserver(draw); ro.observe(s);
+
+function table(){
+  const s0 = toN(S.start), keys = Object.keys(S.months).filter(k => toN(k) >= s0).sort();
+  const map = {}; R.rows.forEach(r => map[r.n] = r);
+  $('tbl').tBodies[0].innerHTML = keys.length ? keys.map(k => {
+    const r = map[toN(k)]; if (!r) return '';
+    const own = (S.months[k]||0), tot = (r.v - r.a.res) || 1, bz = BK.filter(([b]) => r.a[b] > 0);
+    return `<tr><td style="white-space:nowrap;font-weight:600">${esc(lab(r.n))}</td><td><span class="ph">${esc(PH[r.ph].name)}</span></td>
+    <td class="n"><input type="number" min="0" step="100" data-k="${esc(k)}" value="${own}" aria-label="Valor de ${esc(lab(r.n))}"></td>
+    <td class="n">${esc(brl(r.a.res))}</td>
+    <td><div class="bar" title="${esc(bz.map(([b,l]) => l + ': ' + brl(r.a[b])).join(' · '))}">${bz.map(([b,,c]) => `<i style="width:${r.a[b]/tot*100}%;background:${c}"></i>`).join('')}</div><div class="small" style="margin-top:4px">${esc(bz.map(([b,l]) => l.split(' ')[0] + ' ' + brlK(r.a[b])).join(' · '))}</div></td>
+    <td class="buy">${esc(PH[r.ph].buy)}${r.n === s0 && S.cap ? ' Inclui o que você já tem guardado.' : ''}</td>
+    <td><button class="x" data-del="${esc(k)}" aria-label="Remover mês">×</button></td></tr>`;
+  }).join('') : '<tr><td colspan="7">Nenhum mês ainda. Adicione o primeiro abaixo.</td></tr>';
+  $('leg').innerHTML = BK.map(([,l,c]) => `<span><i style="background:${c}"></i>${l}</span>`).join('');
+}
+
+function phases(){
+  const s0 = toN(S.start), now = new Date(), nn = now.getFullYear()*12 + now.getMonth();
+  const cur = phaseOf(Math.max(nn, s0), Math.max(0, nn - s0));
+  $('phases').innerHTML = PH.map((p, pi) => {
+    const ids = p.steps.map((_, j) => p.id + '-' + j), d = ids.filter(id => S.done.includes(id)).length;
+    return `<div class="phase ${pi === cur ? 'now' : ''}"><div class="when">${p.name}<small>${p.when} · ${d} de ${ids.length} feitos</small><div class="prog"><i style="width:${d/ids.length*100}%"></i></div></div><div>${p.steps.map((t, j) => { const id = ids[j], on = S.done.includes(id); return `<label class="chk ${on?'d':''}"><input type="checkbox" data-step="${id}" ${on?'checked':''}><span style="color:var(--ink)">${t}</span></label>`; }).join('')}</div></div>`;
+  }).join('');
+}
+
+function objs(){
+  $('objl').innerHTML = S.obj.length ? S.obj.map((o,i) => `<div class="obj"><p>${esc(o.t)}</p><span class="small" style="white-space:nowrap">${esc(o.d)}</span><button class="x" data-obj="${i}" aria-label="Apagar objeção">×</button></div>`).join('') : '<p class="small">Nenhuma objeção registrada.</p>';
+}
+
+const UE = [
+  ['Auditoria de conta de luz','mês 3','30% da economia, 12 meses'],
+  ['Correção de energia reativa','mês 5','R$ 3.500 de margem por obra'],
+  ['Monitoramento de usina solar','mês 7','R$ 190/mês'],
+  ['Mercado livre: comércio e indústria','25/11/2027','R$ 160/mês por cliente'],
+  ['Mercado livre: residências','25/11/2028','R$ 22/mês por casa'],
+  ['Baterias como serviço','jan/2029','R$ 1.100/mês']
+];
+$('ue').innerHTML = UE.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join('');
+
+const EV = [
+  ['25/11/2027','Comércio e indústria em baixa tensão podem escolher o fornecedor de energia; demais consumidores, incluindo casas, em 25/11/2028 (Lei 15.269/2025 e Decreto 13.097/2026).','https://www.migalhas.com.br/quentes/462818/decreto-regulamenta-abertura-do-mercado-de-energia-eletrica','Migalhas'],
+  ['+50%','Crescimento do mercado livre de energia em 12 meses, chegando a 53 mil consumidores no país. A onda já começou nos grandes.','https://www.portalsolar.com.br/noticias/mercado/mercado-livre/mercado-livre-de-energia-cresce-50-nos-ultimos-12-meses-no-brasil','Portal Solar'],
+  ['R$ 77 bi','Movimento previsto do armazenamento por baterias no Brasil até 2034. É a sua quarta fonte de receita.','https://focoenergia.ind.br/mercado-de-armazenamento-de-energia-por-baterias-no-brasil-pode-movimentar-r-77-bilhoes-ate-2034/','Foco Energia'],
+  ['203 mil','Habitantes estimados em Jaraguá do Sul em 2026, com PIB per capita de R$ 84,9 mil, acima da média de SC (R$ 67,5 mil). Muita indústria pequena e média.','https://www.ibge.gov.br/cidades-e-estados/sc/jaragua-do-sul.html','IBGE'],
+  ['83%','Dos motores elétricos que o Brasil exporta saem de Jaraguá. A cidade já respira energia: fornecedores, técnicos e clientes estão aqui.','https://www.instagram.com/p/DPPiLCkCeIQ/','Levantamento citado em rede social, 2025'],
+  ['75% → 90%','Fio B cobrado de quem gera energia solar sobe em 2027 e 2028. Vender usina nova fica mais difícil; cuidar das existentes, não.','https://www.opsenergia.com/blog/mercado-livre-de-energia-baixa-tensao-energia-solar','OPS Energia'],
+  ['B2B + assinatura','Perfil das startups com maior potencial de crescimento em 2026, segundo o Sebrae Startups. O plano termina exatamente nisso.','https://agenciasebrae.com.br/inovacao-e-tecnologia/sebrae-startups-revela-perfil-dominante-entre-negocios-inovadores-com-maior-potencial-de-crescimento-em-2026/','Agência Sebrae'],
+  ['874,9 mil','Pequenos negócios fechados no 1º trimestre de 2026 (Sebrae). Por isso o plano começa sem dívida, com pouco equipamento e vendendo antes de comprar.','https://www.instagram.com/p/DdhZeE1F7lI/','Sebrae, via rede social'],
+  ['13,75%','Selic no fim de 2026. Sua reserva rende bem no Tesouro Selic, e crédito é caro: crescer com caixa próprio.','https://exame.com/economia/copom-deve-manter-selic-em-1375-e-encerrar-2026-sem-sinalizar-novos-cortes/','Exame']
+];
+$('ev').innerHTML = EV.map(([b,p,u,src]) => `<div><b>${b}</b><p>${p}</p><a href="${u}" target="_blank" rel="noopener">Fonte: ${src}</a></div>`).join('') + '<div><b>Já validado</b><p>Quando o varejo de energia abriu no Reino Unido, empresas novas e focadas em atendimento e tecnologia cresceram até virar as maiores do país. A abertura brasileira repete esse momento, e a regional é onde o pioneiro local ganha.</p></div>';
+
+function all(){
+  R = sim(S.sc); kpis(R); draw(); table(); phases(); objs();
+  document.querySelectorAll('[data-sc]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sc === S.sc));
+}
+function fill(){ $('start').value = S.start; $('cap').value = S.cap; $('life').value = S.life; $('aud').value = S.aud; }
+function touch(){ dirty = true; S.ts = Date.now(); try { localStorage.setItem('plano1mi', JSON.stringify(S)); } catch(e){} $('st').textContent = 'Alterações não salvas no plano.'; all(); }
+
+document.querySelectorAll('[data-sc]').forEach(b => b.addEventListener('click', () => { S.sc = b.dataset.sc; touch(); }));
+[['start','start',String],['cap','cap',Number],['life','life',Number],['aud','aud',Number]].forEach(([id,k,fn]) => $(id).addEventListener('change', e => { const v = fn(e.target.value); if (k === 'start' && !/^\d{4}-\d{2}$/.test(v)) return; S[k] = k === 'start' ? v : Math.max(0, v || 0); touch(); }));
+$('tbl').addEventListener('change', e => { const k = e.target.dataset.k; if (k) { S.months[k] = Math.max(0, +e.target.value || 0); touch(); } });
+$('tbl').addEventListener('click', e => { const k = e.target.dataset.del; if (k) { delete S.months[k]; touch(); } });
+function lastN(){ const ks = Object.keys(S.months).map(toN); return ks.length ? Math.max(...ks) : toN(S.start) - 1; }
+$('addm').addEventListener('click', () => { const n = lastN(); S.months[toS(n+1)] = S.months[toS(n)] || 2000; touch(); });
+$('add6').addEventListener('click', () => { const n = lastN(), v = S.months[toS(n)] || 2000; for (let j = 1; j <= 6; j++) S.months[toS(n+j)] = v; touch(); });
+$('phases').addEventListener('change', e => { const id = e.target.dataset.step; if (!id) return; S.done = e.target.checked ? [...new Set([...S.done, id])] : S.done.filter(x => x !== id); touch(); });
+$('obja').addEventListener('click', () => { const t = $('objt').value.trim(); if (!t) return; const d = new Date(); S.obj.unshift({t, d: d.getDate() + '/' + (d.getMonth()+1) + '/' + d.getFullYear()}); $('objt').value = ''; touch(); });
+$('objl').addEventListener('click', e => { const i = e.target.dataset.obj; if (i !== undefined) { S.obj.splice(+i, 1); touch(); } });
+
+$('sv').addEventListener('click', async () => {
+  const art = await (window.claude?.use?.('artifact') ?? null);
+  if (!art) { $('st').textContent = 'Salvo neste navegador. Abra pelo Claude para salvar no plano.'; return; }
+  const head = document.head.outerHTML.replace(/<script[\s\S]*?<\/script>/g, '');
+  const json = JSON.stringify({...S, ts: Date.now()}).replace(/</g, '\\u003c');
+  const html = '<!DOCTYPE html>\n<html lang="pt-BR">' + head + '<body>\n' + PRISTINE + '\n<script id="state" type="application/json">' + json + '<\/script>\n' + $('app').outerHTML + '\n</body>\n</html>';
+  $('st').textContent = 'Salvando…';
+  try { await art.publish(html); dirty = false; try { localStorage.removeItem('plano1mi'); } catch(e){} $('st').textContent = 'Plano salvo.'; }
+  catch (e) { $('st').textContent = 'Não consegui salvar agora (' + (e && e.code || 'erro') + '). Suas mudanças continuam neste navegador.'; }
+});
+
+fill(); all();
+if (dirty) $('st').textContent = 'Você tem alterações deste navegador ainda não salvas no plano.';
+(async () => { try { const d = await (window.claude?.use?.('desktop') ?? null); const st = await d?.install?.state?.(); if (st === 'available') { $('inst').hidden = false; $('inst').onclick = () => d.install.request(); } else if (st === 'installed' && d.install.open) { $('inst').hidden = false; $('inst').textContent = 'Abrir app'; $('inst').onclick = () => d.install.open(); } } catch(e){} })();
+}
+</script>
+</body>
+</html>
