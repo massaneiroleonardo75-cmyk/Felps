@@ -14,9 +14,10 @@
    COLOUR white ground, ink, electric blue field #1f3dff, signal yellow #ffd400 only for the million
    TYPE Space Grotesk 700 + Inter
    LAYOUT blue band: title + 4 figures over a full-width chart; then month table, steps, numbers, evidence, objections; phone stacks */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0f1a);--ink:light-dark(#10131c,#eef0f6);--mut:light-dark(#5b6170,#9aa1b4);--line:light-dark(#e3e5ec,#262b3d);--blue:#1f3dff;--blue2:light-dark(#e9edff,#161d45);--yel:#ffd400;--card:light-dark(#f6f7fb,#131829)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0f1a);--ink:light-dark(#10131c,#eef0f6);--mut:light-dark(#5b6170,#9aa1b4);--line:light-dark(#e3e5ec,#262b3d);--blue:#1f3dff;--blue2:light-dark(#e9edff,#161d45);--yel:#ffd400;--top:light-dark(#1f3dff,#101a5e);--topk:light-dark(#1f3dff,#141f6e);--card:light-dark(#f6f7fb,#131829)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
@@ -25,19 +26,22 @@ h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px;text-wrap:balance}
 h3{font-size:19px}
 .band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
 .in{max-width:1240px;margin:0 auto}
-.top{background:var(--blue);color:#fff}
+.top{background:var(--top);color:#fff}
 .top p{color:#dfe4ff;max-width:68ch;margin:10px 0 0}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:2px;margin:24px 0 18px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.18)}
-.kpi{background:var(--blue);padding:14px 16px}
+.kpi{background:var(--topk);padding:14px 16px}
 .kpi b{display:block;font:700 clamp(22px,2.6vw,30px)/1.1 "Space Grotesk",sans-serif}
 .kpi span{font-size:14px;color:#dfe4ff}
 .kpi.m b{color:var(--yel)}
 .seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .seg button{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5);border-radius:99px;padding:8px 16px;font:500 15px Inter,sans-serif;min-height:40px;cursor:pointer}
 .seg button[aria-pressed=true]{background:#fff;color:var(--blue);border-color:#fff}
-.fig{position:relative;min-height:360px;background:#fff;border-radius:6px;margin-top:14px}
+.fig{position:relative;min-height:360px;background:var(--bg);border-radius:6px;margin-top:14px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.fig text{font:13px Inter,sans-serif;fill:#10131c;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.fig text{font:13px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.thm{display:flex;gap:4px;background:color-mix(in srgb,var(--bg) 15%,transparent);border-radius:99px;padding:3px}
+.thm button{background:none;border:0;color:var(--bg);font:500 14px Inter,sans-serif;padding:6px 12px;border-radius:99px;min-height:36px;cursor:pointer}
+.thm button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
 .lead{color:var(--mut);max-width:70ch;margin:4px 0 20px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
 label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
@@ -229,9 +233,9 @@ td input{width:8.5em;text-align:right;padding:6px 8px;min-height:40px}
   </div>
 </div></section>
 <p class="band small in" style="padding-top:0">Projeção feita com hipóteses minhas, não é garantia de resultado. Dados públicos consultados em dezembro de 2026. Confirme impostos e enquadramento com um contador antes de abrir a empresa.</p>
-<div class="save"><span id="st">Plano carregado.</span><span style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn g" id="inst" hidden>Instalar no computador</button><button class="btn" id="sv">Salvar plano</button></span></div>
+<div class="save"><span id="st">Plano carregado.</span><span style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="thm" id="thm" role="group" aria-label="Tema"><button data-t="light">Claro</button><button data-t="dark">Escuro</button><button data-t="auto">Auto</button></span><button class="btn g" id="inst" hidden>Instalar no computador</button><button class="btn" id="sv">Salvar plano</button></span></div>
 </div>
-<script id="state" type="application/json">{"ts":0,"start":"2027-01","cap":5000,"life":3000,"aud":2,"sc":"base","months":{"2027-01":2000,"2027-02":2500,"2027-03":2500,"2027-04":3000,"2027-05":3000,"2027-06":3000},"done":[],"obj":[],"ai":{},"teach":{}}</script>
+<script id="state" type="application/json">{"ts":0,"start":"2027-01","cap":5000,"life":3000,"aud":2,"sc":"base","months":{"2027-01":2000,"2027-02":2500,"2027-03":2500,"2027-04":3000,"2027-05":3000,"2027-06":3000},"done":[],"obj":[],"ai":{},"teach":{},"theme":"auto"}</script>
 <script id="app">
 {
 const PRISTINE = document.getElementById('root').outerHTML;
@@ -349,7 +353,7 @@ function draw(){
   const o = R.out.slice(0, 72), max = Math.max(1.25e6, ...o.map(x=>x.tot)) * 1.05, min = Math.min(0, ...o.map(x=>x.tot));
   const x = i => L + i/(o.length-1)*(W-L-Rm), y = v => T + (1 - (v-min)/(max-min))*(H-T-B);
   const steps = [0,.25,.5,.75,1].map(k => min + (max-min)*k);
-  let g = steps.map(v => `<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="#e3e5ec"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${esc(brlK(v).replace('R$ ',''))}</text>`).join('');
+  let g = steps.map(v => `<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${esc(brlK(v).replace('R$ ',''))}</text>`).join('');
   const every = W < 520 ? 12 : 6;
   o.forEach((p,i) => { if (i % every === 0) g += `<text x="${x(i)}" y="${H-10}" text-anchor="middle">${esc(lab(p.n))}</text>`; });
   [[OPEN1,'Comércio e indústria livres',14],[OPEN2,'Casas livres',32]].forEach(([n,t,dy]) => { const i = n - o[0].n; if (i > 0 && i < o.length) g += `<line x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H-B}" stroke="#1f3dff" stroke-dasharray="3 4"/>` + (W > 520 ? `<text x="${x(i)+6}" y="${T+dy}">${t}</text>` : ''); });
@@ -358,7 +362,7 @@ function draw(){
   g += `<path d="${area}" fill="#1f3dff" fill-opacity=".9"/><path d="${liq}" fill="none" stroke="#8fa0ff" stroke-width="2.5"/>`;
   g += `<line x1="${L}" x2="${W-Rm}" y1="${y(1e6)}" y2="${y(1e6)}" stroke="#ffd400" stroke-width="3"/>`;
   const hi = o.findIndex(p => p.tot >= 1e6);
-  if (hi >= 0){ const cx = x(hi), cy = y(1e6), left = cx > W*.6; g += `<circle cx="${cx}" cy="${cy}" r="7" fill="#ffd400" stroke="#10131c" stroke-width="2"/><text x="${left?cx-12:cx+12}" y="${cy-12}" text-anchor="${left?'end':'start'}" font-weight="600">R$ 1 mi em ${esc(lab(o[hi].n))}</text>`; }
+  if (hi >= 0){ const cx = x(hi), cy = y(1e6), left = cx > W*.6; g += `<circle cx="${cx}" cy="${cy}" r="7" fill="#ffd400" stroke="var(--ink)" stroke-width="2"/><text x="${left?cx-12:cx+12}" y="${cy-12}" text-anchor="${left?'end':'start'}" font-weight="600">R$ 1 mi em ${esc(lab(o[hi].n))}</text>`; }
   else g += `<text x="${W-Rm}" y="${y(1e6)-8}" text-anchor="end">R$ 1 milhão</text>`;
   s.innerHTML = g;
 }
@@ -579,6 +583,10 @@ $('phases').addEventListener('click', e => {
 
 $('mm').value = (() => { const d = new Date(), n = Math.max(toN(S.start), d.getFullYear() * 12 + d.getMonth()); return toS(n); })();
 $('mv').value = S.months[$('mm').value] || 300;
+function theme(){ const t = S.theme || 'auto'; if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t); document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t)); }
+try { const lt = localStorage.getItem('plano1mi-tema'); if (lt) S.theme = lt; } catch (e) {}
+$('thm').addEventListener('click', e => { const t = e.target.dataset.t; if (!t) return; S.theme = t; try { localStorage.setItem('plano1mi-tema', t); } catch (e2) {} theme(); draw(); });
+theme();
 fill(); all(); preview();
 (async () => { try { AI = await (window.claude?.use?.('sample') ?? null); } catch (e) { AI = null; } setAI(); })();
 if (dirty) $('st').textContent = 'Você tem alterações deste navegador ainda não salvas no plano.';
