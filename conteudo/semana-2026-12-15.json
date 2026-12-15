@@ -1,0 +1,108 @@
+{
+ "semana": "2026-12-15 a 2026-12-21",
+ "fuso": "America/Sao_Paulo",
+ "instagram_account": "17841447894021479",
+ "auditoria_semana_anterior": {
+  "campeoes": [
+   "Comparativo / Vale a pena (d6 iPhone 11: 2.259 views, 105 likes; d1 13 vs 15: 1.718 views e 12,9 s assistidos)",
+   "Compra segura (d3: 22 saves, 9 shares, 3 comentários)"
+  ],
+  "cortado": "Dica de iOS em passo a passo (d5 armazenamento: 133 views, 81% pulam nos 3 s)",
+  "metricas": {
+   "d1": [
+    1718,
+    12.9,
+    0.509
+   ],
+   "d2": [
+    1362,
+    7.5,
+    0.593
+   ],
+   "d3": [
+    1387,
+    9.5,
+    0.563
+   ],
+   "d4": [
+    240,
+    12.5,
+    0.449
+   ],
+   "d5": [
+    133,
+    4.9,
+    0.807
+   ],
+   "d6": [
+    2259,
+    11.6,
+    0.524
+   ],
+   "d7": [
+    1046,
+    5.5,
+    0.471
+   ]
+  },
+  "metricas_legenda": "[views, tempo médio assistido (s), taxa de pulo nos 3 s]"
+ },
+ "posts": [
+  {
+   "dia": "Terça 15/12",
+   "horario": "19:07",
+   "run_at": "2026-12-15T19:07:00[America/Sao_Paulo]",
+   "id": "e1-iphone15-vs-16",
+   "formato": "Comparativo",
+   "caption": "iPhone 15 ou 16? Os dois têm câmera de 48 MP. A diferença de verdade é outra 👇\n\nResumo pra salvar (dados da Apple):\n📱 Tela: 6,1\" nos dois\n📸 Câmera principal: 48 MP nos dois\n🔋 Bateria (vídeo): 20h x 22h, +2h pro 16\n🧠 Apple Intelligence e a nova Siri: só no 16\n🔘 Botão de Ação e Controle da Câmera: só no 16\n\nVeredito: vá de 16 se você quer a IA e pretende ficar 4 anos ou mais com ele. Fique no 15 se o preço é a prioridade: você leva USB-C e 48 MP gastando menos.\n\n💬 Comenta: 15 ou 16?\n💾 Salva pra consultar na hora da compra.\n\n📲 Quer ajuda pra escolher? Chama a Felp's Tech no WhatsApp pelo link da bio. Originais, com garantia e pagamento na entrega.\n\n#iphone15 #iphone16 #iphone #qualiphonecomprar #appleintelligence #felpstech #jaraguadosul #iphonebrasil"
+  },
+  {
+   "dia": "Quarta 16/12",
+   "horario": "12:23",
+   "run_at": "2026-12-16T12:23:00[America/Sao_Paulo]",
+   "id": "e2-icloud-bloqueado",
+   "formato": "Compra segura",
+   "caption": "iPhone com iCloud preso não funciona. E quem paga o prejuízo é quem comprou 🔒\n\nO nome disso é Bloqueio de Ativação: sem a senha do antigo dono, ninguém ativa o aparelho. Antes de pagar um seminovo, peça pro vendedor fazer na sua frente:\n\n1) Ajustes > [nome do vendedor] > Buscar > Buscar iPhone: tem que estar DESATIVADO\n2) Ajustes > Geral > Transferir ou Redefinir o iPhone > Apagar Conteúdo e Ajustes, até aparecer a tela de \"Olá\"\n3) Apareceu \"Bloqueado para o Proprietário\" ao ligar? Não pague\n\nNão testou? Não paga.\n\n💬 Comenta ICLOUD que a gente te manda o passo a passo.\n🔁 Manda pra quem está de olho num seminovo.\n\n📲 Na Felp's Tech: originais, com garantia e pagamento na entrega. WhatsApp no link da bio.\n\n#iphoneseminovo #icloud #comprasegura #dicasdeiphone #iphone #felpstech #jaraguadosul #iphonebrasil"
+  },
+  {
+   "dia": "Quinta 17/12",
+   "horario": "19:13",
+   "run_at": "2026-12-17T19:13:00[America/Sao_Paulo]",
+   "id": "e3-iphone12-em-2026",
+   "formato": "Vale a pena?",
+   "caption": "Lançado em 2020 e ainda muito procurado. Mas o iPhone 12 vale a pena em 2026? 🤔\n\nA favor:\n✅ Tela OLED de 6,1\", com o preto profundo que o 11 não tem\n✅ 5G e MagSafe\n✅ Recebe o iOS 27\n\nContra:\n❌ Sem Apple Intelligence e sem a nova Siri\n⚠️ Bateria menor: 17h de vídeo contra 19h do iPhone 13 (dados da Apple)\n⚠️ Ainda é Lightning, sem USB-C\n\nVale sim se o orçamento está curto e a saúde da bateria está acima de 85%. Se bateria é prioridade ou você quer ficar 3 anos ou mais com ele, vá de 13.\n\n💬 Tem um iPhone antigo aí? Comenta TROCA que a gente te mostra o upgrade ideal.\n💾 Salva pra consultar antes de comprar.\n\n📲 Felp's Tech: consulte a sua troca pelo WhatsApp no link da bio.\n\n#iphone12 #iphone #iphoneseminovo #valeapena #ios27 #felpstech #jaraguadosul #iphonebrasil"
+  },
+  {
+   "dia": "Sexta 18/12",
+   "horario": "12:17",
+   "run_at": "2026-12-18T12:17:00[America/Sao_Paulo]",
+   "id": "e4-13pro-vs-15",
+   "formato": "Comparativo",
+   "caption": "13 Pro seminovo ou 15? Tem pegadinha: o mais novo não ganha em tudo 👀\n\nPonto a ponto (dados da Apple):\n📱 Tela: 6,1\" nos dois, mas 120 Hz no 13 Pro x 60 Hz no 15\n🔭 Teleobjetiva 3x: só no 13 Pro\n🔋 Bateria (vídeo): 22h x 20h\n📸 Câmera principal: 12 MP x 48 MP\n🔌 Conector: Lightning x USB-C\n🏝️ Dynamic Island: só no 15\n\nVá de 13 Pro se você quer tela fluida, zoom e mais bateria. Vá de 15 se quer foto com mais detalhe, USB-C e um aparelho mais novo.\n\n💬 Comenta: PRO ou 15?\n💾 Salva pra decidir com calma.\n\n📲 Quer o preço de hoje dos dois? Chama a Felp's Tech no WhatsApp pelo link da bio.\n\n#iphone13pro #iphone15 #iphone #qualiphonecomprar #iphoneseminovo #felpstech #jaraguadosul #iphonebrasil"
+  },
+  {
+   "dia": "Sábado 19/12",
+   "horario": "12:43",
+   "run_at": "2026-12-19T12:43:00[America/Sao_Paulo]",
+   "id": "e5-sinais-iphone-roubado",
+   "formato": "Compra segura",
+   "caption": "iPhone barato demais no anúncio? Pode ser roubado 🚨\n\n5 sinais de alerta antes de fechar negócio:\n1) Preço muito abaixo do mercado\n2) Sem nota fiscal nem caixa\n3) Só aceita Pix adiantado\n4) Não deixa você abrir os Ajustes\n5) IMEI diferente da caixa\n\nComo conferir o IMEI: disque *#06# ou vá em Ajustes > Geral > Sobre. O número tem que bater com a caixa e com a nota.\n\nComprou roubado? O aparelho pode ser bloqueado depois, e quem perde é você.\n\n💬 Comenta SEGURO que a gente te manda o checklist completo.\n🔁 Manda pra quem vai comprar iPhone de Natal.\n\n📲 Na Felp's Tech: nota, garantia e pagamento na entrega. WhatsApp no link da bio.\n\n#iphoneseminovo #golpe #comprasegura #iphone #dicasdeiphone #felpstech #jaraguadosul #iphonebrasil"
+  },
+  {
+   "dia": "Domingo 20/12",
+   "horario": "19:22",
+   "run_at": "2026-12-20T19:22:00[America/Sao_Paulo]",
+   "id": "e6-iphone14-vs-15",
+   "formato": "Comparativo",
+   "caption": "iPhone 14 ou 15? Não é só o USB-C 👇\n\nResumo pra salvar (dados da Apple):\n📱 Tela: 6,1\" nos dois\n📸 Câmera principal: 12 MP x 48 MP, 4x mais resolução no 15\n🔌 Conector: Lightning x USB-C\n🏝️ Dynamic Island: só no 15\n🔋 Bateria (vídeo): 20h nos dois\n✅ Os dois recebem o iOS 27, e nenhum tem Apple Intelligence\n\nVeredito: vá de 15 se você fotografa muito e quer um cabo só pra tudo. Fique no 14 se o preço é a prioridade e a bateria está acima de 85%.\n\n💬 Comenta: 14 ou 15?\n💾 Salva pra consultar na hora da compra.\n\n📲 Quer ajuda pra escolher? Chama a Felp's Tech no WhatsApp pelo link da bio. Originais, com garantia e pagamento na entrega.\n\n#iphone14 #iphone15 #iphone #iphoneseminovo #qualiphonecomprar #felpstech #jaraguadosul #iphonebrasil"
+  },
+  {
+   "dia": "Segunda 21/12",
+   "horario": "19:08",
+   "run_at": "2026-12-21T19:08:00[America/Sao_Paulo]",
+   "id": "e7-natal-ultima-semana",
+   "formato": "Oferta",
+   "caption": "Faltam 4 dias pro Natal 🎄 Ainda dá tempo de dar (ou se dar) um iPhone.\n\nLacrado ou seminovo?\n🎁 Lacrado: presente com caixa zerada e o modelo mais novo\n💡 Seminovo: mais iPhone pelo preço, até um Pro gastando menos\n\nNa Felp's Tech:\n✅ iPhones originais e com garantia\n✅ Pagamento na entrega\n✅ Entrega grátis em Jaraguá do Sul\n✅ Envio para todo o Brasil\n✅ Seu iPhone usado pode entrar na troca (consulte)\n\nComo comprar:\n1) Chama no WhatsApp pelo link da bio\n2) Escolhe modelo e memória (a gente te ajuda)\n3) Recebe e paga na entrega\n\n💬 Comenta NATAL que te mandamos os modelos disponíveis hoje.\n🔁 Marca quem está pensando em trocar de iPhone.\n\n#iphone #natal #presentedenatal #iphoneseminovo #lojadeiphone #felpstech #jaraguadosul #iphonebrasil"
+  }
+ ]
+}

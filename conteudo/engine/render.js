@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
-const videos = require('./videos.js');
+const videos = require(process.env.VIDEOS ? path.resolve(process.env.VIDEOS) : './videos.js');
 // Narração (ElevenLabs): cada [pause] do roteiro marca a troca de cena.
 // As cenas passam a durar exatamente o trecho falado; a última segura 1,8 s após a fala (mín. 31 s no total).
 const NARR = path.resolve(__dirname, '..', 'narracao');
@@ -14,10 +14,27 @@ videos.forEach(v => {
   const { cuts, end } = JSON.parse(fs.readFileSync(jf, 'utf8'));
   if (cuts.length + 1 !== v.scenes.length) { console.warn('narração não alinha com cenas:', v.id); return; }
   const marks = [0, ...cuts.map(c => c - 0.12)];
-  v.scenes.forEach((sc, i) => { sc.dur = +((i < cuts.length ? marks[i + 1] : end + 1.8) - marks[i]).toFixed(3); });
-  const T = v.scenes.reduce((a, s) => a + s.dur, 0);
-  if (T < 31) v.scenes[v.scenes.length - 1].dur += 31 - T;
-  v.narration = path.join(NARR, v.id + '.mp3');
+  const mp3 = path.join(NARR, v.id + '.mp3');
+  if (!v.minDur) { // semana 1: cena = trecho falado
+    v.scenes.forEach((sc, i) => { sc.dur = +((i < cuts.length ? marks[i + 1] : end + 1.8) - marks[i]).toFixed(3); });
+    const T = v.scenes.reduce((a, s) => a + s.dur, 0);
+    if (T < 31) v.scenes[v.scenes.length - 1].dur += 31 - T;
+    v.narration = mp3; return;
+  }
+  // narração enxuta: cada cena dura max(fala, tempo mínimo de leitura); a fala de cada cena é reposicionada no início dela
+  let S = 0; const parts = [];
+  v.scenes.forEach((sc, i) => {
+    const a = marks[i], b = i < cuts.length ? marks[i + 1] : end + 0.3;
+    const d = Math.max(b - a + (i < cuts.length ? 0.2 : 1.8), sc.dur);
+    parts.push(`[0:a]atrim=${a.toFixed(3)}:${b.toFixed(3)},asetpts=PTS-STARTPTS,adelay=${Math.round(S * 1000)}|${Math.round(S * 1000)}[s${i}]`);
+    sc.dur = +d.toFixed(3); S += d;
+  });
+  if (S < 31) v.scenes[v.scenes.length - 1].dur += 31 - S;
+  const padded = `/tmp/claude-0/s/324027444663/scratchpad/audio/${v.id}-voz.wav`;
+  fs.mkdirSync(path.dirname(padded), { recursive: true });
+  require('child_process').execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', mp3, '-filter_complex',
+    parts.join(';') + ';' + v.scenes.map((_, i) => `[s${i}]`).join('') + `amix=inputs=${v.scenes.length}:normalize=0[o]`, '-map', '[o]', '-ac', '1', '-ar', '44100', padded]);
+  v.narration = padded;
 });
 
 const FPS = 30;
