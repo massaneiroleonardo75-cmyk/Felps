@@ -701,10 +701,22 @@ textarea.alto { min-height: 220px; }
   // Chave grátis em aistudio.google.com/apikey. Fica guardada só neste aparelho.
   // Se a cota grátis de um modelo acabar, tenta o próximo da lista.
   // [modelo, configuração de raciocínio, tempo máximo em ms]
+  // Os modelos entram em CORRIDA: se um não responde em ATRASO_MS, o próximo já começa; vale o primeiro que
+  // responder e os outros são cancelados. Assim um modelo sobrecarregado ou travado não atrasa a leitura.
   const MODELOS = {
-    nota: [['gemini-3.5-flash-lite', null, 25000], ['gemini-3.6-flash', { thinkingLevel: 'minimal' }, 40000], ['gemini-3.8-flash', { thinkingLevel: 'low' }, 60000], ['gemini-2.5-flash', null, 60000]],
-    nomes: [['gemini-3.8-flash', { thinkingLevel: 'low' }, 45000], ['gemini-3.6-flash', { thinkingLevel: 'minimal' }, 40000], ['gemini-3.5-flash-lite', null, 25000]],
+    nota: [['gemini-3.1-flash-lite', null, 25000], ['gemini-3.5-flash-lite', null, 25000], ['gemini-3.6-flash', { thinkingLevel: 'minimal' }, 35000], ['gemini-3.8-flash', { thinkingLevel: 'low' }, 45000]],
+    nomes: [['gemini-3.6-flash', { thinkingLevel: 'minimal' }, 25000], ['gemini-3.1-flash-lite', null, 20000], ['gemini-3.8-flash', { thinkingLevel: 'low' }, 30000]],
   };
+  const ATRASO_MS = 4000;
+  const CHAVE_MODELO = 'notas-giba:modelo-';
+  // o último modelo que funcionou vai para a frente da fila
+  function ordenarModelos(tipo) {
+    const lista = [...MODELOS[tipo]];
+    const bom = lerLS(CHAVE_MODELO + tipo);
+    const i = lista.findIndex((m) => m[0] === bom);
+    if (i > 0) lista.unshift(lista.splice(i, 1)[0]);
+    return lista;
+  }
   const URL_API = 'https://generativelanguage.googleapis.com/v1beta/models/';
   const T = (type, extra = {}) => ({ type, ...extra });
   const N = (type) => ({ type, nullable: true });
@@ -775,10 +787,11 @@ textarea.alto { min-height: 220px; }
       r.readAsDataURL(blob);
     });
 
-  async function chamarGemini(chave, modelo, corpo, limite = 60000) {
+  async function chamarGemini(chave, modelo, corpo, limite = 60000, sinal = null) {
     let r;
     const ctl = new AbortController();
     const relogio = setTimeout(() => ctl.abort(), limite);
+    if (sinal) sinal.aborted ? ctl.abort() : sinal.addEventListener('abort', () => ctl.abort(), { once: true });
     try {
       r = await fetch(`${URL_API}${modelo}:generateContent`, {
         method: 'POST',
@@ -788,6 +801,7 @@ textarea.alto { min-height: 220px; }
       });
     } catch (e) {
       clearTimeout(relogio);
+      if (sinal?.aborted) throw { code: 'cancelado' }; // outro modelo já respondeu
       if (ctl.signal.aborted) throw { code: 'proximo_modelo' }; // demorou demais: tenta o próximo
       throw { code: 'sem_internet' };
     }
@@ -808,6 +822,41 @@ textarea.alto { min-height: 220px; }
     throw { code: 'proximo_modelo' };
   }
 
+  // Dispara os modelos em sequência escalonada e devolve o primeiro resultado válido.
+  function corrida(lista, rodar) {
+    return new Promise((ok, falha) => {
+      const ctls = [];
+      let proximo = 0, pendentes = 0, acabou = false, limite = false, invalido = false, timer = null;
+      const encerrar = () => { acabou = true; clearTimeout(timer); ctls.forEach((c) => c.abort()); };
+      const iniciar = () => {
+        if (acabou || proximo >= lista.length) return;
+        const item = lista[proximo++];
+        const ctl = new AbortController();
+        ctls.push(ctl);
+        pendentes++;
+        clearTimeout(timer);
+        timer = setTimeout(iniciar, ATRASO_MS); // este demorou: já põe o próximo para correr junto
+        rodar(item, ctl.signal).then(
+          (r) => { if (!acabou) { encerrar(); ok(r); } },
+          (e) => {
+            pendentes--;
+            if (acabou) return;
+            if (e?.code !== 'proximo_modelo') {
+              if (e?.code === 'cancelado') return;
+              encerrar();
+              return falha(e);
+            }
+            limite ||= Boolean(e.limite);
+            invalido ||= Boolean(e.invalido);
+            if (proximo < lista.length) iniciar();
+            else if (pendentes === 0) { encerrar(); falha({ code: invalido ? 'invalid_json' : limite ? 'limite_gratis' : 'upstream_error' }); }
+          },
+        );
+      };
+      iniciar();
+    });
+  }
+
   function criarSample(chave) {
     return {
       provedor: 'gemini',
@@ -818,37 +867,32 @@ textarea.alto { min-height: 220px; }
         for (const b of imagens) partes.push({ inline_data: { mime_type: b.type || 'image/jpeg', data: await paraBase64(b) } });
         partes.push({ text: prompt });
         const tipo = opcoes.tipo === 'nomes' ? 'nomes' : 'nota';
-        let limite = false;
-        for (const [modelo, pensar, tempo] of MODELOS[tipo]) {
+        // roda um modelo e devolve o JSON pronto, ou lança um erro: 'proximo_modelo' = tente outro; qualquer outro código = pare
+        const rodar = async ([modelo, pensar, tempo], sinal) => {
           const corpo = {
             contents: [{ role: 'user', parts: partes }],
             generationConfig: { responseMimeType: 'application/json', responseSchema: ESQUEMAS[tipo], temperature: 0.1, maxOutputTokens: 16384, ...(pensar ? { thinkingConfig: pensar } : {}) },
           };
-          let dados;
-          try {
-            dados = await chamarGemini(chave, modelo, corpo, tempo);
-          } catch (e) {
-            if (e.code === 'proximo_modelo') {
-              limite ||= e.limite;
-              continue;
-            }
-            throw e;
-          }
+          const dados = await chamarGemini(chave, modelo, corpo, tempo, sinal);
           if (dados?.promptFeedback?.blockReason) throw { code: 'refused' };
           const cand = dados?.candidates?.[0];
           const texto = (cand?.content?.parts || []).filter((p) => !p.thought && typeof p.text === 'string').map((p) => p.text).join('');
           if (!texto) {
             if (cand?.finishReason === 'SAFETY' || cand?.finishReason === 'PROHIBITED_CONTENT') throw { code: 'refused' };
-            continue;
+            throw { code: 'proximo_modelo' };
           }
+          let json;
           try {
-            return JSON.parse(texto.replace(/^```(?:json)?\s*|\s*```$/g, ''));
+            json = JSON.parse(texto.replace(/^```(?:json)?\s*|\s*```$/g, ''));
           } catch {
             if (cand?.finishReason === 'MAX_TOKENS') throw { code: 'prompt_too_large' };
-            throw { code: 'invalid_json' };
+            throw { code: 'proximo_modelo', invalido: true };
           }
-        }
-        throw { code: limite ? 'limite_gratis' : 'upstream_error' };
+          gravarLS(CHAVE_MODELO + tipo, modelo);
+          console.info('[leitura]', modelo, 'respondeu');
+          return json;
+        };
+        return corrida(ordenarModelos(tipo), rodar);
       },
     };
   }
@@ -964,7 +1008,8 @@ textarea.alto { min-height: 220px; }
   // Gravação que não trava a tela: o Firestore aplica na hora no aparelho e envia quando houver internet.
   function semEsperar(prom) {
     prom.catch((e) => { console.warn('[sync]', e); window.dispatchEvent(new CustomEvent('notas-erro-sync', { detail: e?.code || e?.message })); });
-    return Promise.race([prom, new Promise((ok) => setTimeout(ok, 1500))]).then(() => {});
+    // o Firestore já aplica a gravação no aparelho na hora; só espera um instante pela confirmação da nuvem
+    return Promise.race([prom, new Promise((ok) => setTimeout(ok, 400))]).then(() => {});
   }
 
   function criarRemoto(fs, espaco) {
@@ -1661,21 +1706,34 @@ const resumo = (nota) => {
 };
 
 // ---------------- cotação do dólar ----------------
-async function obterCotacao() {
+let cotacaoEmAndamento = null;
+function obterCotacao() {
   const a = S.ajustes;
-  if (a.cotacao_modo === 'fixa' && Number(a.cotacao_fixa) > 0) return { valor: Number(a.cotacao_fixa), fonte: 'fixa' };
-  const tentar = async (url, ler) => {
-    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
-    try { const r = await fetch(url, { signal: ctl.signal }); if (!r.ok) return null; const v = Number(ler(await r.json())); return v > 0 ? v : null; } catch { return null; } finally { clearTimeout(t); }
-  };
-  const v = (await tentar('https://economia.awesomeapi.com.br/json/last/USD-BRL', (d) => d.USDBRL.ask)) || (await tentar('https://open.er-api.com/v6/latest/USD', (d) => d.rates.BRL)) || (await tentar('https://api.frankfurter.app/latest?from=USD&to=BRL', (d) => d.rates.BRL));
-  if (v) {
-    const valor = Math.round(v * 10000) / 10000;
-    S.db.doc('config/ajustes').set({ ...S.ajustes, ultima_cotacao: valor, ultima_cotacao_em: agoraISO() }).catch(() => {});
-    return { valor, fonte: 'dia' };
-  }
-  if (Number(a.ultima_cotacao) > 0) return { valor: Number(a.ultima_cotacao), fonte: 'ultima' };
-  return null;
+  if (a.cotacao_modo === 'fixa' && Number(a.cotacao_fixa) > 0) return Promise.resolve({ valor: Number(a.cotacao_fixa), fonte: 'fixa' });
+  if (S.cotacaoCache && Date.now() - S.cotacaoCache.em < 30 * 60 * 1000) return Promise.resolve(S.cotacaoCache.c);
+  cotacaoEmAndamento ??= (async () => {
+    const tentar = async (url, ler) => {
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 3500);
+      try { const r = await fetch(url, { signal: ctl.signal }); if (!r.ok) throw 0; const v = Number(ler(await r.json())); if (!(v > 0)) throw 0; return v; } finally { clearTimeout(t); }
+    };
+    let v = null;
+    try {
+      v = await Promise.any([
+        tentar('https://economia.awesomeapi.com.br/json/last/USD-BRL', (d) => d.USDBRL.ask),
+        tentar('https://open.er-api.com/v6/latest/USD', (d) => d.rates.BRL),
+        tentar('https://api.frankfurter.app/latest?from=USD&to=BRL', (d) => d.rates.BRL),
+      ]);
+    } catch {}
+    let c = null;
+    if (v) {
+      const valor = Math.round(v * 10000) / 10000;
+      c = { valor, fonte: 'dia' };
+      S.cotacaoCache = { c, em: Date.now() };
+      S.db?.doc('config/ajustes').set({ ...S.ajustes, ultima_cotacao: valor, ultima_cotacao_em: agoraISO() }).catch(() => {});
+    } else if (Number(a.ultima_cotacao) > 0) c = { valor: Number(a.ultima_cotacao), fonte: 'ultima' };
+    return c;
+  })().finally(() => { cotacaoEmAndamento = null; });
+  return cotacaoEmAndamento;
 }
 
 function enc(e) {
@@ -2718,7 +2776,8 @@ function paginaEnviar(pag) {
   };
 
   const enviar = async () => {
-    const etapas = ['Preparando as fotos…', 'Lendo os itens…', 'Conferindo os valores…', 'Procurando encomendas dos clientes…', 'Quase lá…'];
+    const etapas = ['Enviando a foto…', 'Lendo os itens…', 'Conferindo os valores…', 'Procurando encomendas dos clientes…', 'Quase lá…'];
+    const inicioLeitura = Date.now();
     const ov = document.createElement('div');
     ov.className = 'lendo';
     ov.innerHTML = `<div class="caixa"><div class="spinner"></div><h2>Lendo a nota fiscal</h2><p class="etapa">${etapas[0]}</p><p class="tiny">Normalmente leva poucos segundos.</p></div>`;
@@ -2726,7 +2785,8 @@ function paginaEnviar(pag) {
     let k = 0;
     const t = setInterval(() => {
       k = Math.min(k + 1, etapas.length - 1);
-      $('.etapa', ov).textContent = etapas[k];
+      const seg = Math.round((Date.now() - inicioLeitura) / 1000);
+      $('.etapa', ov).textContent = seg > 12 ? `${etapas[k]} (${seg} s, o Google está lento agora)` : etapas[k];
     }, 2500);
     try {
       let lido;
@@ -2741,19 +2801,20 @@ function paginaEnviar(pag) {
         origem = 'xml';
       } else {
         const blobs = envio.map((a) => a.blob);
-        lido = await lerNotaPorFoto(blobs);
         origem = 'foto';
-        if (S.assets) {
-          $('.etapa', ov).textContent = 'Guardando a foto da nota…';
-          for (const b of blobs) {
-            try {
-              const up = await S.assets.upload(b);
-              arquivos.push({ asset_id: up.id, tipo: 'image/jpeg' });
-            } catch (e) {
-              console.warn('foto não guardada', e);
-            }
-          }
+        // a leitura pela IA, o envio da foto para guardar e a cotação do dólar acontecem ao mesmo tempo
+        obterCotacao().catch(() => {});
+        const guardar = S.assets
+          ? Promise.all(blobs.map((b) => S.assets.upload(b).then((up) => ({ asset_id: up.id, tipo: 'image/jpeg' })).catch((e) => (console.warn('foto não guardada', e), null))))
+          : Promise.resolve([]);
+        try {
+          lido = await lerNotaPorFoto(blobs);
+        } catch (e) {
+          // leitura falhou: não deixa foto solta guardada à toa
+          guardar.then((l) => l.filter(Boolean).forEach((f) => S.assets?.delete(f.asset_id).catch(() => {})));
+          throw e;
         }
+        arquivos = (await guardar).filter(Boolean);
       }
       $('.etapa', ov).textContent = 'Salvando…';
       const r = await criarNota(lido.nota, { origem, arquivos, sugestoes: lido.sugestoes });

@@ -155,10 +155,22 @@
   // Chave grátis em aistudio.google.com/apikey. Fica guardada só neste aparelho.
   // Se a cota grátis de um modelo acabar, tenta o próximo da lista.
   // [modelo, configuração de raciocínio, tempo máximo em ms]
+  // Os modelos entram em CORRIDA: se um não responde em ATRASO_MS, o próximo já começa; vale o primeiro que
+  // responder e os outros são cancelados. Assim um modelo sobrecarregado ou travado não atrasa a leitura.
   const MODELOS = {
-    nota: [['gemini-3.5-flash-lite', null, 25000], ['gemini-3.6-flash', { thinkingLevel: 'minimal' }, 40000], ['gemini-3.8-flash', { thinkingLevel: 'low' }, 60000], ['gemini-2.5-flash', null, 60000]],
-    nomes: [['gemini-3.8-flash', { thinkingLevel: 'low' }, 45000], ['gemini-3.6-flash', { thinkingLevel: 'minimal' }, 40000], ['gemini-3.5-flash-lite', null, 25000]],
+    nota: [['gemini-3.1-flash-lite', null, 25000], ['gemini-3.5-flash-lite', null, 25000], ['gemini-3.6-flash', { thinkingLevel: 'minimal' }, 35000], ['gemini-3.8-flash', { thinkingLevel: 'low' }, 45000]],
+    nomes: [['gemini-3.6-flash', { thinkingLevel: 'minimal' }, 25000], ['gemini-3.1-flash-lite', null, 20000], ['gemini-3.8-flash', { thinkingLevel: 'low' }, 30000]],
   };
+  const ATRASO_MS = 4000;
+  const CHAVE_MODELO = 'notas-giba:modelo-';
+  // o último modelo que funcionou vai para a frente da fila
+  function ordenarModelos(tipo) {
+    const lista = [...MODELOS[tipo]];
+    const bom = lerLS(CHAVE_MODELO + tipo);
+    const i = lista.findIndex((m) => m[0] === bom);
+    if (i > 0) lista.unshift(lista.splice(i, 1)[0]);
+    return lista;
+  }
   const URL_API = 'https://generativelanguage.googleapis.com/v1beta/models/';
   const T = (type, extra = {}) => ({ type, ...extra });
   const N = (type) => ({ type, nullable: true });
@@ -229,10 +241,11 @@
       r.readAsDataURL(blob);
     });
 
-  async function chamarGemini(chave, modelo, corpo, limite = 60000) {
+  async function chamarGemini(chave, modelo, corpo, limite = 60000, sinal = null) {
     let r;
     const ctl = new AbortController();
     const relogio = setTimeout(() => ctl.abort(), limite);
+    if (sinal) sinal.aborted ? ctl.abort() : sinal.addEventListener('abort', () => ctl.abort(), { once: true });
     try {
       r = await fetch(`${URL_API}${modelo}:generateContent`, {
         method: 'POST',
@@ -242,6 +255,7 @@
       });
     } catch (e) {
       clearTimeout(relogio);
+      if (sinal?.aborted) throw { code: 'cancelado' }; // outro modelo já respondeu
       if (ctl.signal.aborted) throw { code: 'proximo_modelo' }; // demorou demais: tenta o próximo
       throw { code: 'sem_internet' };
     }
@@ -262,6 +276,41 @@
     throw { code: 'proximo_modelo' };
   }
 
+  // Dispara os modelos em sequência escalonada e devolve o primeiro resultado válido.
+  function corrida(lista, rodar) {
+    return new Promise((ok, falha) => {
+      const ctls = [];
+      let proximo = 0, pendentes = 0, acabou = false, limite = false, invalido = false, timer = null;
+      const encerrar = () => { acabou = true; clearTimeout(timer); ctls.forEach((c) => c.abort()); };
+      const iniciar = () => {
+        if (acabou || proximo >= lista.length) return;
+        const item = lista[proximo++];
+        const ctl = new AbortController();
+        ctls.push(ctl);
+        pendentes++;
+        clearTimeout(timer);
+        timer = setTimeout(iniciar, ATRASO_MS); // este demorou: já põe o próximo para correr junto
+        rodar(item, ctl.signal).then(
+          (r) => { if (!acabou) { encerrar(); ok(r); } },
+          (e) => {
+            pendentes--;
+            if (acabou) return;
+            if (e?.code !== 'proximo_modelo') {
+              if (e?.code === 'cancelado') return;
+              encerrar();
+              return falha(e);
+            }
+            limite ||= Boolean(e.limite);
+            invalido ||= Boolean(e.invalido);
+            if (proximo < lista.length) iniciar();
+            else if (pendentes === 0) { encerrar(); falha({ code: invalido ? 'invalid_json' : limite ? 'limite_gratis' : 'upstream_error' }); }
+          },
+        );
+      };
+      iniciar();
+    });
+  }
+
   function criarSample(chave) {
     return {
       provedor: 'gemini',
@@ -272,37 +321,32 @@
         for (const b of imagens) partes.push({ inline_data: { mime_type: b.type || 'image/jpeg', data: await paraBase64(b) } });
         partes.push({ text: prompt });
         const tipo = opcoes.tipo === 'nomes' ? 'nomes' : 'nota';
-        let limite = false;
-        for (const [modelo, pensar, tempo] of MODELOS[tipo]) {
+        // roda um modelo e devolve o JSON pronto, ou lança um erro: 'proximo_modelo' = tente outro; qualquer outro código = pare
+        const rodar = async ([modelo, pensar, tempo], sinal) => {
           const corpo = {
             contents: [{ role: 'user', parts: partes }],
             generationConfig: { responseMimeType: 'application/json', responseSchema: ESQUEMAS[tipo], temperature: 0.1, maxOutputTokens: 16384, ...(pensar ? { thinkingConfig: pensar } : {}) },
           };
-          let dados;
-          try {
-            dados = await chamarGemini(chave, modelo, corpo, tempo);
-          } catch (e) {
-            if (e.code === 'proximo_modelo') {
-              limite ||= e.limite;
-              continue;
-            }
-            throw e;
-          }
+          const dados = await chamarGemini(chave, modelo, corpo, tempo, sinal);
           if (dados?.promptFeedback?.blockReason) throw { code: 'refused' };
           const cand = dados?.candidates?.[0];
           const texto = (cand?.content?.parts || []).filter((p) => !p.thought && typeof p.text === 'string').map((p) => p.text).join('');
           if (!texto) {
             if (cand?.finishReason === 'SAFETY' || cand?.finishReason === 'PROHIBITED_CONTENT') throw { code: 'refused' };
-            continue;
+            throw { code: 'proximo_modelo' };
           }
+          let json;
           try {
-            return JSON.parse(texto.replace(/^```(?:json)?\s*|\s*```$/g, ''));
+            json = JSON.parse(texto.replace(/^```(?:json)?\s*|\s*```$/g, ''));
           } catch {
             if (cand?.finishReason === 'MAX_TOKENS') throw { code: 'prompt_too_large' };
-            throw { code: 'invalid_json' };
+            throw { code: 'proximo_modelo', invalido: true };
           }
-        }
-        throw { code: limite ? 'limite_gratis' : 'upstream_error' };
+          gravarLS(CHAVE_MODELO + tipo, modelo);
+          console.info('[leitura]', modelo, 'respondeu');
+          return json;
+        };
+        return corrida(ordenarModelos(tipo), rodar);
       },
     };
   }
@@ -418,7 +462,8 @@
   // Gravação que não trava a tela: o Firestore aplica na hora no aparelho e envia quando houver internet.
   function semEsperar(prom) {
     prom.catch((e) => { console.warn('[sync]', e); window.dispatchEvent(new CustomEvent('notas-erro-sync', { detail: e?.code || e?.message })); });
-    return Promise.race([prom, new Promise((ok) => setTimeout(ok, 1500))]).then(() => {});
+    // o Firestore já aplica a gravação no aparelho na hora; só espera um instante pela confirmação da nuvem
+    return Promise.race([prom, new Promise((ok) => setTimeout(ok, 400))]).then(() => {});
   }
 
   function criarRemoto(fs, espaco) {

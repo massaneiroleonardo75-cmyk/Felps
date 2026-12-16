@@ -1020,21 +1020,34 @@ const resumo = (nota) => {
 };
 
 // ---------------- cotação do dólar ----------------
-async function obterCotacao() {
+let cotacaoEmAndamento = null;
+function obterCotacao() {
   const a = S.ajustes;
-  if (a.cotacao_modo === 'fixa' && Number(a.cotacao_fixa) > 0) return { valor: Number(a.cotacao_fixa), fonte: 'fixa' };
-  const tentar = async (url, ler) => {
-    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
-    try { const r = await fetch(url, { signal: ctl.signal }); if (!r.ok) return null; const v = Number(ler(await r.json())); return v > 0 ? v : null; } catch { return null; } finally { clearTimeout(t); }
-  };
-  const v = (await tentar('https://economia.awesomeapi.com.br/json/last/USD-BRL', (d) => d.USDBRL.ask)) || (await tentar('https://open.er-api.com/v6/latest/USD', (d) => d.rates.BRL)) || (await tentar('https://api.frankfurter.app/latest?from=USD&to=BRL', (d) => d.rates.BRL));
-  if (v) {
-    const valor = Math.round(v * 10000) / 10000;
-    S.db.doc('config/ajustes').set({ ...S.ajustes, ultima_cotacao: valor, ultima_cotacao_em: agoraISO() }).catch(() => {});
-    return { valor, fonte: 'dia' };
-  }
-  if (Number(a.ultima_cotacao) > 0) return { valor: Number(a.ultima_cotacao), fonte: 'ultima' };
-  return null;
+  if (a.cotacao_modo === 'fixa' && Number(a.cotacao_fixa) > 0) return Promise.resolve({ valor: Number(a.cotacao_fixa), fonte: 'fixa' });
+  if (S.cotacaoCache && Date.now() - S.cotacaoCache.em < 30 * 60 * 1000) return Promise.resolve(S.cotacaoCache.c);
+  cotacaoEmAndamento ??= (async () => {
+    const tentar = async (url, ler) => {
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 3500);
+      try { const r = await fetch(url, { signal: ctl.signal }); if (!r.ok) throw 0; const v = Number(ler(await r.json())); if (!(v > 0)) throw 0; return v; } finally { clearTimeout(t); }
+    };
+    let v = null;
+    try {
+      v = await Promise.any([
+        tentar('https://economia.awesomeapi.com.br/json/last/USD-BRL', (d) => d.USDBRL.ask),
+        tentar('https://open.er-api.com/v6/latest/USD', (d) => d.rates.BRL),
+        tentar('https://api.frankfurter.app/latest?from=USD&to=BRL', (d) => d.rates.BRL),
+      ]);
+    } catch {}
+    let c = null;
+    if (v) {
+      const valor = Math.round(v * 10000) / 10000;
+      c = { valor, fonte: 'dia' };
+      S.cotacaoCache = { c, em: Date.now() };
+      S.db?.doc('config/ajustes').set({ ...S.ajustes, ultima_cotacao: valor, ultima_cotacao_em: agoraISO() }).catch(() => {});
+    } else if (Number(a.ultima_cotacao) > 0) c = { valor: Number(a.ultima_cotacao), fonte: 'ultima' };
+    return c;
+  })().finally(() => { cotacaoEmAndamento = null; });
+  return cotacaoEmAndamento;
 }
 
 function enc(e) {
@@ -2077,7 +2090,8 @@ function paginaEnviar(pag) {
   };
 
   const enviar = async () => {
-    const etapas = ['Preparando as fotos…', 'Lendo os itens…', 'Conferindo os valores…', 'Procurando encomendas dos clientes…', 'Quase lá…'];
+    const etapas = ['Enviando a foto…', 'Lendo os itens…', 'Conferindo os valores…', 'Procurando encomendas dos clientes…', 'Quase lá…'];
+    const inicioLeitura = Date.now();
     const ov = document.createElement('div');
     ov.className = 'lendo';
     ov.innerHTML = `<div class="caixa"><div class="spinner"></div><h2>Lendo a nota fiscal</h2><p class="etapa">${etapas[0]}</p><p class="tiny">Normalmente leva poucos segundos.</p></div>`;
@@ -2085,7 +2099,8 @@ function paginaEnviar(pag) {
     let k = 0;
     const t = setInterval(() => {
       k = Math.min(k + 1, etapas.length - 1);
-      $('.etapa', ov).textContent = etapas[k];
+      const seg = Math.round((Date.now() - inicioLeitura) / 1000);
+      $('.etapa', ov).textContent = seg > 12 ? `${etapas[k]} (${seg} s, o Google está lento agora)` : etapas[k];
     }, 2500);
     try {
       let lido;
@@ -2100,19 +2115,20 @@ function paginaEnviar(pag) {
         origem = 'xml';
       } else {
         const blobs = envio.map((a) => a.blob);
-        lido = await lerNotaPorFoto(blobs);
         origem = 'foto';
-        if (S.assets) {
-          $('.etapa', ov).textContent = 'Guardando a foto da nota…';
-          for (const b of blobs) {
-            try {
-              const up = await S.assets.upload(b);
-              arquivos.push({ asset_id: up.id, tipo: 'image/jpeg' });
-            } catch (e) {
-              console.warn('foto não guardada', e);
-            }
-          }
+        // a leitura pela IA, o envio da foto para guardar e a cotação do dólar acontecem ao mesmo tempo
+        obterCotacao().catch(() => {});
+        const guardar = S.assets
+          ? Promise.all(blobs.map((b) => S.assets.upload(b).then((up) => ({ asset_id: up.id, tipo: 'image/jpeg' })).catch((e) => (console.warn('foto não guardada', e), null))))
+          : Promise.resolve([]);
+        try {
+          lido = await lerNotaPorFoto(blobs);
+        } catch (e) {
+          // leitura falhou: não deixa foto solta guardada à toa
+          guardar.then((l) => l.filter(Boolean).forEach((f) => S.assets?.delete(f.asset_id).catch(() => {})));
+          throw e;
         }
+        arquivos = (await guardar).filter(Boolean);
       }
       $('.etapa', ov).textContent = 'Salvando…';
       const r = await criarNota(lido.nota, { origem, arquivos, sugestoes: lido.sugestoes });
