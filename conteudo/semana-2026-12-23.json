@@ -1,0 +1,109 @@
+{
+ "semana": "2026-12-24 a 2026-12-30",
+ "fuso": "America/Sao_Paulo",
+ "instagram_account": "17841447894021479",
+ "auditoria_semana_anterior": {
+  "campeoes": [
+   "Comparativo A ou B (e4 13 Pro vs 15: 1.882 views, 14,2 s assistidos, 41% de pulo; e1 15 vs 16: 1.528 views; e6 14 vs 15: 1.419 views e 8 saves)",
+   "Vale a pena em 2026 (e3 iPhone 12: 1.279 views, 11,2 s assistidos)"
+  ],
+  "cortado": "Lista de sinais de alerta (e5 iPhone roubado: 242 views, 6,5 s, 60% de pulo). Compra segura segue só no formato 'teste na sua frente' (e2 iCloud: 9 saves, 7 shares, 2 comentários)",
+  "metricas": {
+   "e1": [
+    1528,
+    11.6,
+    0.45
+   ],
+   "e2": [
+    1186,
+    8.6,
+    0.529
+   ],
+   "e3": [
+    1279,
+    11.2,
+    0.483
+   ],
+   "e4": [
+    1882,
+    14.2,
+    0.406
+   ],
+   "e5": [
+    242,
+    6.5,
+    0.604
+   ],
+   "e6": [
+    1419,
+    10.5,
+    0.456
+   ],
+   "e7": [
+    1628,
+    5.0,
+    0.494
+   ]
+  },
+  "metricas_legenda": "[views, tempo médio assistido (s), taxa de pulo nos 3 s]",
+  "observacao": "Posts de 16, 17, 18, 19 e 22/12 saíram atrasados (aprovação/reinício da sessão); carrosséis seguem com 15–41 views."
+ },
+ "posts": [
+  {
+   "dia": "Quinta 24/12",
+   "horario": "12:27",
+   "run_at": "2026-12-24T12:27:00[America/Sao_Paulo]",
+   "id": "f1-iphone13-vs-14",
+   "formato": "Comparativo",
+   "caption": "iPhone 13 ou 14? Por fora são quase gêmeos. A diferença está nos detalhes 👇\n\nResumo pra salvar (dados da Apple):\n📱 Tela: 6,1\" nos dois\n🧠 Chip: A15 Bionic nos dois\n🔋 Bateria (vídeo): 19h x 20h, só 1h a mais pro 14\n🚗 Detecção de Acidente: só no 14\n🤳 Selfie com foco automático: só no 14\n🔌 Conector: Lightning nos dois\n\nVeredito: fique no 13 se o preço é a prioridade e a bateria está acima de 85%. Vá de 14 se você dirige muito, faz muita selfie ou a diferença de preço é pequena.\n\n💬 Comenta: 13 ou 14?\n💾 Salva pra consultar na hora da compra.\n\n📲 Quer ajuda pra escolher? Chama a Felp's Tech no WhatsApp pelo link da bio. Originais, com garantia e pagamento na entrega.\n\n#iphone13 #iphone14 #iphone #iphoneseminovo #qualiphonecomprar #felpstech #jaraguadosul #iphonebrasil"
+  },
+  {
+   "dia": "Sexta 25/12",
+   "horario": "19:14",
+   "run_at": "2026-12-25T19:14:00[America/Sao_Paulo]",
+   "id": "f3-iphone13-em-2026",
+   "formato": "Vale a pena?",
+   "caption": "Lançado em 2021 e com o mesmo chip do iPhone 14. Mas o iPhone 13 ainda vale a pena em 2026? 🤔\n\nA favor:\n✅ Chip A15, o mesmo do iPhone 14\n✅ Tela OLED de 6,1\"\n✅ Recebe o iOS 27\n\nContra:\n❌ Sem Apple Intelligence e sem a nova Siri\n⚠️ Tela de 60 Hz\n⚠️ Ainda é Lightning, sem USB-C\n\nBateria (vídeo, dados da Apple): 19h, só 1h atrás do iPhone 15.\n\nVale sim se você quer o melhor custo-benefício e a saúde da bateria está acima de 85%. Se quer USB-C, foto de 48 MP ou ficar 4 anos ou mais com ele, vá de 15.\n\n💬 Tem um iPhone antigo aí? Comenta TROCA que a gente te mostra o upgrade ideal.\n💾 Salva pra consultar antes de comprar.\n\n📲 Felp's Tech: consulte a sua troca pelo WhatsApp no link da bio.\n\n#iphone13 #iphone #iphoneseminovo #valeapena #ios27 #felpstech #jaraguadosul #iphonebrasil"
+  },
+  {
+   "dia": "Sábado 26/12",
+   "horario": "12:43",
+   "run_at": "2026-12-26T12:43:00[America/Sao_Paulo]",
+   "id": "f4-15pro-vs-16",
+   "formato": "Comparativo",
+   "caption": "15 Pro seminovo ou 16? Pegadinha: o 15 Pro também tem Apple Intelligence 👀\n\nPonto a ponto (dados da Apple):\n🧠 Apple Intelligence e a nova Siri: nos dois\n📱 Tela: 120 Hz no 15 Pro x 60 Hz no 16\n🔭 Teleobjetiva 3x: só no 15 Pro\n🔋 Bateria (vídeo): 23h x 22h\n🔌 USB-C rápido (USB 3): só no 15 Pro\n📸 Controle da Câmera: só no 16\n\nVá de 15 Pro se você quer tela fluida, zoom e mais recurso pelo preço. Vá de 16 se quer um aparelho mais novo e o Controle da Câmera.\n\n💬 Comenta: PRO ou 16?\n💾 Salva pra decidir com calma.\n\n📲 Quer o preço de hoje dos dois? Chama a Felp's Tech no WhatsApp pelo link da bio.\n\n#iphone15pro #iphone16 #iphone #qualiphonecomprar #appleintelligence #felpstech #jaraguadosul #iphonebrasil"
+  },
+  {
+   "dia": "Domingo 27/12",
+   "horario": "19:22",
+   "run_at": "2026-12-27T19:22:00[America/Sao_Paulo]",
+   "id": "f2-bateria-antes-de-pagar",
+   "formato": "Compra segura",
+   "caption": "Bateria ruim é o defeito que mais aparece em iPhone seminovo. E dá pra ver em 30 segundos 🔋\n\nPeça pro vendedor abrir na sua frente:\n1) Ajustes > Bateria > Saúde e Carregamento > Capacidade Máxima\n✅ Acima de 85%: tranquilo\n⚠️ Abaixo de 80%: a bateria já está desgastada e isso conta no preço\n2) Apareceu \"Peça Desconhecida\"? A bateria foi trocada sem peça original\n3) iPhone 15 ou mais novo: veja a contagem de ciclos em Ajustes > Geral > Sobre\n\nBateria ruim? Negocia o preço ou não leva.\n\n💬 Comenta BATERIA que a gente te manda o checklist completo.\n🔁 Manda pra quem está de olho num seminovo.\n\n📲 Na Felp's Tech: originais, com garantia e pagamento na entrega. WhatsApp no link da bio.\n\n#iphoneseminovo #bateriaiphone #comprasegura #dicasdeiphone #iphone #felpstech #jaraguadosul #iphonebrasil"
+  },
+  {
+   "dia": "Segunda 28/12",
+   "horario": "19:08",
+   "run_at": "2026-12-28T19:08:00[America/Sao_Paulo]",
+   "id": "f5-iphone16-vs-17",
+   "formato": "Comparativo",
+   "caption": "iPhone 16 ou 17? A diferença começa na tela e termina na bateria 👇\n\nResumo pra salvar (dados da Apple):\n📱 Tela: 6,1\" a 60 Hz x 6,3\" a 120 Hz\n🔋 Bateria (vídeo): 22h x 30h, +8h pro 17\n🤳 Câmera frontal: 12 MP x 18 MP\n📸 Ultra-angular: 12 MP x 48 MP\n💾 Memória inicial: 128 GB x 256 GB\n🧠 Apple Intelligence: nos dois\n\nVeredito: fique no 16 se o preço é a prioridade e 128 GB te bastam. Vá de 17 se bateria e tela fluida importam e você vai ficar 4 anos ou mais com ele.\n\n💬 Comenta: 16 ou 17?\n💾 Salva pra consultar na hora da compra.\n\n📲 Quer ajuda pra escolher? Chama a Felp's Tech no WhatsApp pelo link da bio. Originais, com garantia e pagamento na entrega.\n\n#iphone16 #iphone17 #iphone #qualiphonecomprar #iphonenovo #felpstech #jaraguadosul #iphonebrasil"
+  },
+  {
+   "dia": "Terça 29/12",
+   "horario": "12:37",
+   "run_at": "2026-12-29T12:37:00[America/Sao_Paulo]",
+   "id": "f6-iphone14pro-em-2026",
+   "formato": "Vale a pena?",
+   "caption": "Câmera de 48 MP, zoom 3x e tela de 120 Hz. Mas o iPhone 14 Pro ainda vale a pena em 2026? 🤔\n\nA favor:\n✅ Câmera principal de 48 MP + teleobjetiva 3x\n✅ Tela de 120 Hz sempre ativa, mais fluida que a do iPhone 15 comum\n✅ Dynamic Island e iOS 27\n\nContra:\n❌ Sem Apple Intelligence e sem a nova Siri\n⚠️ Ainda é Lightning, sem USB-C\n⚠️ Bateria com mais de 3 anos: confira a saúde antes de comprar\n\nVale sim se você quer um Pro pagando menos e a bateria está acima de 85%. Se quer a nova Siri e USB-C, vá de 15 Pro.\n\n💬 Tem um iPhone antigo aí? Comenta TROCA que a gente te mostra o upgrade ideal.\n💾 Salva pra consultar antes de comprar.\n\n📲 Felp's Tech: consulte a sua troca pelo WhatsApp no link da bio.\n\n#iphone14pro #iphone #iphoneseminovo #valeapena #ios27 #felpstech #jaraguadosul #iphonebrasil"
+  },
+  {
+   "dia": "Quarta 30/12",
+   "horario": "12:18",
+   "run_at": "2026-12-30T12:18:00[America/Sao_Paulo]",
+   "id": "f7-ano-novo-iphone-novo",
+   "formato": "Oferta",
+   "caption": "Ano novo, iPhone novo 🎆 E o seu usado pode entrar na troca.\n\nLacrado ou seminovo?\n🎁 Lacrado: modelo mais novo e bateria zerada\n💡 Seminovo: mais iPhone pelo preço, até um Pro gastando menos\n\nNa Felp's Tech:\n✅ iPhones originais e com garantia\n✅ Pagamento na entrega\n✅ Entrega grátis em Jaraguá do Sul\n✅ Envio para todo o Brasil\n✅ Seu iPhone usado na troca (avaliação pelo WhatsApp, sem compromisso)\n\n💬 Comenta 2027 que te mandamos os modelos disponíveis hoje.\n🔁 Marca quem prometeu trocar de iPhone no ano novo.\n\n📲 WhatsApp no link da bio.\n\n#iphone #anonovo #iphonenovo #iphoneseminovo #lojadeiphone #felpstech #jaraguadosul #iphonebrasil"
+  }
+ ]
+}
