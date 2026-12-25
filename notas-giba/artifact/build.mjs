@@ -49,7 +49,8 @@ ${js}
 })();
 </script>
 `;
-writeFileSync(join(aqui, 'notas-giba.html'), html);
+const SO_VENDA = process.argv.includes('--venda'); // gera só ../docs/app, sem tocar no site do Giba
+if (!SO_VENDA) writeFileSync(join(aqui, 'notas-giba.html'), html);
 console.log(`artifact/notas-giba.html: ${(html.length / 1024).toFixed(0)} KB`);
 
 // ---------- versão de link aberto (GitHub Pages): ../docs ----------
@@ -58,24 +59,28 @@ mkdirSync(join(docs, 'vendor', 'pdfjs'), { recursive: true });
 // kit de sincronização (Firebase + QR Code), carregado só quando a sincronização está ligada
 execFileSync(join(raiz, 'node_modules', '.bin', 'esbuild'), [join(raiz, 'web', 'sync-entrada.js'), '--bundle', '--minify', '--format=iife', '--platform=browser', '--target=es2020', '--log-level=warning', `--outfile=${join(docs, 'vendor', 'sync.js')}`], { stdio: 'inherit' });
 for (const f of ['pdf.min.js', 'pdf.worker.min.js']) copyFileSync(join(raiz, 'node_modules', 'pdfjs-dist', 'build', f), join(docs, 'vendor', 'pdfjs', f));
-copyFileSync(join(raiz, 'public', 'icone.svg'), join(docs, 'icone.svg'));
 writeFileSync(join(docs, '.nojekyll'), '');
-writeFileSync(
-  join(docs, 'manifest.webmanifest'),
-  JSON.stringify({ name: 'Notas do Giba', short_name: 'Notas Giba', start_url: './', display: 'standalone', background_color: '#f4f6f5', theme_color: '#0f7a5c', lang: 'pt-BR', icons: [{ src: 'icone.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }] }, null, 2),
-);
+const firebase = existsSync(join(raiz, 'web', 'firebase-config.json')) ? ler('web/firebase-config.json').trim() : 'null';
 const corte = html.indexOf('<div id="raiz">');
-const cabeca = html.slice(0, corte).replace('<meta name="claude:viewport-fit-sides" content="cover">\n', '').replace('<meta name="theme-color" content="#0f7a5c">\n', '').replace(/<link rel="preconnect"[^>]*>\n/g, '').replace(/<link href="https:\/\/fonts\.googleapis[^>]*>\n/, '');
-const corpo = html.slice(corte).replace('<script>', `<script>window.__PDFJS_BASE = "vendor/pdfjs/"; window.__FIREBASE_CONFIG = ${existsSync(join(raiz, 'web', 'firebase-config.json')) ? ler('web/firebase-config.json').trim() : 'null'};</script>\n<script>\n${ler('web/local.js')}\n</script>\n<script>`);
-const web = `<!doctype html>
+
+function gerarSite({ pasta, nome, curto, descricao, cor, icone, cache, vendor = 'vendor/', antes = '', ajustarCss = (c) => c }) {
+  mkdirSync(pasta, { recursive: true });
+  writeFileSync(join(pasta, 'icone.svg'), icone);
+  writeFileSync(
+    join(pasta, 'manifest.webmanifest'),
+    JSON.stringify({ name: nome, short_name: curto, start_url: './', display: 'standalone', background_color: '#f4f6f5', theme_color: cor, lang: 'pt-BR', icons: [{ src: 'icone.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }] }, null, 2),
+  );
+  const cabeca = ajustarCss(html.slice(0, corte)).replace('<title>Notas do Giba</title>', () => `<title>${nome}</title>`).replace('<meta name="claude:viewport-fit-sides" content="cover">\n', '').replace('<meta name="theme-color" content="#0f7a5c">\n', '').replace(/<link rel="preconnect"[^>]*>\n/g, '').replace(/<link href="https:\/\/fonts\.googleapis[^>]*>\n/, '');
+  const corpo = html.slice(corte).replace('<script>', () => `<script>window.__PDFJS_BASE = "${vendor}pdfjs/"; window.__VENDOR_BASE = "${vendor}"; window.__FIREBASE_CONFIG = ${firebase};</script>\n${antes}<script>\n${ler('web/local.js')}\n</script>\n<script>`);
+  const web = `<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Notas fiscais, preço de venda e encomendas dos clientes, com aviso pronto no WhatsApp.">
-<meta name="theme-color" content="#0f7a5c">
+<meta name="description" content="${descricao}">
+<meta name="theme-color" content="${cor}">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Notas do Giba">
+<meta name="apple-mobile-web-app-title" content="${curto}">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
@@ -86,16 +91,17 @@ ${cabeca}<style>html{padding-top:env(safe-area-inset-top,0px)}body{margin:0}</st
 ${corpo}</body>
 </html>
 `;
-const versao = createHash('sha1').update(web).digest('hex').slice(0, 10);
-const comSW = web.replace('</body>', `<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>\n</body>`);
-writeFileSync(join(docs, 'index.html'), comSW);
-// service worker: guarda o site no aparelho (abre na hora, até sem internet) e busca a versão nova quando há conexão
-writeFileSync(
-  join(docs, 'sw.js'),
-  `const CACHE = 'notas-${versao}';
+  const versao = createHash('sha1').update(web).digest('hex').slice(0, 10);
+  const comSW = web.replace('</body>', `<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>\n</body>`);
+  writeFileSync(join(pasta, 'index.html'), comSW);
+  // service worker: guarda o site no aparelho (abre na hora, até sem internet) e busca a versão nova quando há conexão
+  // só apaga os caches dele mesmo: os dois sites ficam no mesmo domínio
+  writeFileSync(
+    join(pasta, 'sw.js'),
+    `const CACHE = '${cache}-${versao}';
 const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icone.svg'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARQUIVOS)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k.startsWith('${cache}-')).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
@@ -108,5 +114,22 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(caches.match(e.request).then((r) => { const rede = fetch(e.request).then((n) => { const c = n.clone(); caches.open(CACHE).then((cc) => cc.put(e.request, c)); return n; }); return r || rede; }));
 });
 `,
-);
-console.log(`docs/index.html: ${(web.length / 1024).toFixed(0)} KB`);
+  );
+  console.log(`${pasta.slice(join(raiz, '..').length + 1)}/index.html: ${(web.length / 1024).toFixed(0)} KB`);
+}
+
+const descricao = 'Notas fiscais, preço de venda e encomendas dos clientes, com aviso pronto no WhatsApp.';
+const icone = ler('public/icone.svg');
+if (!SO_VENDA) gerarSite({ pasta: docs, nome: 'Notas do Giba', curto: 'Notas do Giba', descricao, cor: '#0f7a5c', icone, cache: 'notas' });
+
+// ---------- versão vendida para várias lojas: ../docs/app ----------
+const COR = '#1240e0';
+gerarSite({
+  pasta: join(docs, 'app'), nome: 'PROSPEC Notas', curto: 'PROSPEC Notas', descricao, cor: COR, cache: 'prospec-app', vendor: '../vendor/',
+  icone: icone.replaceAll('#0f7a5c', COR).replaceAll('#cdeee1', '#cfd9fb'),
+  antes: `<script>\n${ler('web/licenca.js').replace('__CHAVE_PUBLICA__', () => ler('web/chave-publica.json').trim())}\n</script>\n`,
+  ajustarCss: (c) => c.replaceAll('#13916c', 'color-mix(in srgb, var(--brand) 70%, #000)').replaceAll('rgba(15, 122, 92, 0.4)', 'rgba(0, 0, 0, 0.25)').replaceAll('#0f7a5c', COR).replaceAll('#0b6249', '#0e33b4').replaceAll('#e5f4ee', '#e7ecfd').replaceAll('#0a5a43', '#0d2f9f').replaceAll('#2bb386', '#7d98ff').replaceAll('#3cc896', '#9db1ff').replaceAll('#143229', '#1a2550').replaceAll('#7fe0bd', '#c3cfff'),
+});
+copyFileSync(join(raiz, 'venda', 'termos.html'), join(docs, 'app', 'termos.html'));
+mkdirSync(join(docs, 'vendas'), { recursive: true });
+for (const f of ['index.html', 'inicio.webp', 'nota.webp']) if (existsSync(join(raiz, 'venda', f))) copyFileSync(join(raiz, 'venda', f), join(docs, 'vendas', f));

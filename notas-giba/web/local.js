@@ -3,14 +3,17 @@
 // mas guardando tudo no próprio navegador (IndexedDB): os dados continuam lá depois de fechar o
 // navegador ou desligar o computador. A leitura de fotos usa o Google Gemini (plano grátis) com a chave do usuário.
 (() => {
-  const NOME_BANCO = 'notas-giba';
-  const CHAVE_API = 'notas-giba:chave-gemini';
+  // Cada versão guarda os dados em lugar separado (as duas ficam no mesmo domínio); a demonstração também.
+  const PRO = window.__PROSPEC || null;
+  const NS = PRO ? (PRO.DEMO ? 'prospec-demo' : 'prospec-notas') : 'notas-giba';
+  const NOME_BANCO = NS;
+  const CHAVE_API = `${NS}:chave-gemini`;
   let idb = null;
   let abrindo = null;
   const cache = new Map(); // caminho -> dados
   const urls = new Map(); // id do arquivo -> object URL
   const ouvintes = new Set();
-  const canal = 'BroadcastChannel' in window ? new BroadcastChannel('notas-giba') : null;
+  const canal = 'BroadcastChannel' in window ? new BroadcastChannel(NS) : null;
 
   const req = (r) => new Promise((ok, erro) => ((r.onsuccess = () => ok(r.result)), (r.onerror = () => erro(r.error))));
   const fim = (t) => new Promise((ok, erro) => ((t.oncomplete = ok), (t.onerror = () => erro(t.error)), (t.onabort = () => erro(t.error || new Error('abortado')))));
@@ -162,7 +165,7 @@
     nomes: [['gemini-3.6-flash', { thinkingLevel: 'minimal' }, 25000], ['gemini-3.1-flash-lite', null, 20000], ['gemini-3.8-flash', { thinkingLevel: 'low' }, 30000]],
   };
   const ATRASO_MS = 4000;
-  const CHAVE_MODELO = 'notas-giba:modelo-';
+  const CHAVE_MODELO = `${NS}:modelo-`;
   // o último modelo que funcionou vai para a frente da fila
   function ordenarModelos(tipo) {
     const lista = [...MODELOS[tipo]];
@@ -359,7 +362,7 @@
     const [ids, blobs] = await Promise.all([req(s.getAllKeys()), req(s.getAll())]);
     const arquivos = {};
     for (let i = 0; i < ids.length; i++) arquivos[ids[i]] = { tipo: blobs[i].type, base64: await paraBase64(blobs[i]) };
-    const conteudo = { app: 'notas-giba', versao: 1, exportado_em: new Date().toISOString(), docs: Object.fromEntries(cache), arquivos };
+    const conteudo = { app: PRO ? 'prospec-notas' : 'notas-giba', versao: 1, exportado_em: new Date().toISOString(), docs: Object.fromEntries(cache), arquivos };
     return new Blob([JSON.stringify(conteudo)], { type: 'application/json' });
   }
 
@@ -371,7 +374,7 @@
     } catch {
       throw new Error('Este arquivo não é um backup válido.');
     }
-    if (dados?.app !== 'notas-giba' || typeof dados.docs !== 'object') throw new Error('Este arquivo não é um backup do Notas do Giba.');
+    if (!['notas-giba', 'prospec-notas'].includes(dados?.app) || typeof dados.docs !== 'object') throw new Error('Este arquivo não é um backup deste sistema.');
     const t = idb.transaction(['docs', 'arquivos'], 'readwrite');
     const docs = t.objectStore('docs');
     const arqs = t.objectStore('arquivos');
@@ -417,8 +420,8 @@
 
   // ---------------- sincronização entre aparelhos (Firebase / Firestore) ----------------
   // Sem configuração ou sem "espaço" escolhido, tudo continua só no aparelho (modo local acima).
-  const FIREBASE = window.__FIREBASE_CONFIG || null;
-  const CHAVE_ESPACO = 'notas-giba:espaco';
+  const FIREBASE = PRO?.DEMO ? null : window.__FIREBASE_CONFIG || null;
+  const CHAVE_ESPACO = `${NS}:espaco`;
   const lerLS = (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
   const gravarLS = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} };
   let ESPACO = lerLS(CHAVE_ESPACO);
@@ -431,7 +434,7 @@
     carregandoKit ??= new Promise((ok, erro) => {
       if (window.FB) return ok();
       const s = document.createElement('script');
-      s.src = 'vendor/sync.js';
+      s.src = (window.__VENDOR_BASE || 'vendor/') + 'sync.js';
       s.onload = () => ok();
       s.onerror = () => { carregandoKit = null; erro(new Error('Não consegui carregar a sincronização. Verifique a internet e recarregue.')); };
       document.head.append(s);
@@ -451,7 +454,7 @@
         // navegador sem armazenamento persistente (ex.: modo anônimo): funciona só com internet
         f = FB.initializeFirestore(FB.initializeApp(FIREBASE, 'sem-cache'), { ignoreUndefinedProperties: true });
       }
-      const emu = lerLS('notas-giba:emulador'); // só para testes
+      const emu = lerLS(`${NS}:emulador`); // só para testes
       if (emu) FB.connectFirestoreEmulator(f, emu.split(':')[0], Number(emu.split(':')[1]));
       fs = f;
       return f;
@@ -564,7 +567,7 @@
       await FB.setDoc(FB.doc(f, `${base}arquivos/${ids[i]}`), { tipo: b.type || 'image/jpeg', dados: await paraBase64(b), criado_em: new Date().toISOString() });
       feitos++; aoProgresso(feitos, total);
     }
-    gravarLS(`notas-giba:enviado-${espaco}`, '1');
+    gravarLS(`${NS}:enviado-${espaco}`, '1');
     return total;
   }
 
@@ -579,13 +582,13 @@
     const arquivos = {};
     const s = await FB.getDocs(FB.collection(f, base + 'arquivos'));
     s.docs.forEach((d) => (arquivos[d.id] = { tipo: d.data().tipo, base64: d.data().dados }));
-    return new Blob([JSON.stringify({ app: 'notas-giba', versao: 1, exportado_em: new Date().toISOString(), docs, arquivos })], { type: 'application/json' });
+    return new Blob([JSON.stringify({ app: PRO ? 'prospec-notas' : 'notas-giba', versao: 1, exportado_em: new Date().toISOString(), docs, arquivos })], { type: 'application/json' });
   }
 
   async function importarRemoto(arquivo) {
     let dados;
     try { dados = JSON.parse(await arquivo.text()); } catch { throw new Error('Este arquivo não é um backup válido.'); }
-    if (dados?.app !== 'notas-giba' || typeof dados.docs !== 'object') throw new Error('Este arquivo não é um backup do Notas do Giba.');
+    if (!['notas-giba', 'prospec-notas'].includes(dados?.app) || typeof dados.docs !== 'object') throw new Error('Este arquivo não é um backup deste sistema.');
     const f = await conectarFirestore();
     const base = `espacos/${ESPACO}/`;
     let lote = FB.writeBatch(f), n = 0;
@@ -598,6 +601,7 @@
   const linkConexao = (comChave) => {
     const dados = { e: ESPACO };
     if (comChave && lerChave()) dados.k = lerChave();
+    if (PRO?.codigo) dados.l = PRO.codigo; // a licença da loja vai junto para o outro aparelho
     const b64 = btoa(JSON.stringify(dados)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     return `${location.origin}${location.pathname}#conectar-${b64}`;
   };

@@ -40,6 +40,10 @@ const debounce = (fn, ms) => {
 const novoId = () => Math.random().toString(36).slice(2, 10);
 // Versão de link aberto (GitHub Pages): dados no próprio navegador, leitura de foto com a chave da API.
 const LOCAL = window.__NOTAS_LOCAL || null;
+// Versão vendida para várias lojas (docs/app): nome, cor e validade vêm da licença. No site do Giba isto é null.
+const PRO = window.__PROSPEC || null;
+const MARCA = () => (PRO ? { titulo: PRO.dados?.loja || 'PROSPEC Notas', letra: (PRO.dados?.loja || 'P').trim()[0].toUpperCase(), nomes: PRO.dados?.dono ? [PRO.dados.dono] : [] } : { titulo: 'Notas do Giba', letra: 'G', nomes: ['Giba', 'Gilberto', 'Beto'] });
+const SUPORTE = '554799070029';
 const srcArquivo = (id) => (LOCAL ? LOCAL.url(id) : `/_blob/${id}`);
 
 const P = {
@@ -297,6 +301,18 @@ function limparItem(i, ordem) {
 }
 
 // Liga encomendas pendentes aos itens da nota (semelhança do texto + sugestão da IA).
+// Licença vencida: tudo continua visível e o backup funciona, só não entra coisa nova.
+function exigirLicenca({ foto = false } = {}) {
+  if (!PRO) return;
+  if (PRO.estado === 'vencida' || PRO.estado === 'sem') throw new ErroUsuario('A assinatura desta loja venceu. Seus dados estão guardados. Renove para lançar notas e encomendas.');
+  const max = Number(PRO.dados?.notas) || 0;
+  if (foto && max) {
+    const mes = diaLocal(agoraISO()).slice(0, 7);
+    const usadas = [...S.notas.values()].filter((n) => n.origem === 'foto' && diaLocal(n.criado_em).startsWith(mes)).length;
+    if (usadas >= max) throw new ErroUsuario(`Seu plano lê ${max} notas por foto por mês e elas já foram usadas. Dá para importar o XML, digitar a nota ou mudar de plano.`);
+  }
+}
+
 async function combinarNota(nota, sugestoes = new Map()) {
   const itens = nota.itens || [];
   const comprometido = (item) =>
@@ -310,6 +326,7 @@ async function combinarNota(nota, sugestoes = new Map()) {
 }
 
 async function criarNota(dados, { origem = 'manual', arquivos = [], sugestoes = new Map() } = {}) {
+  exigirLicenca();
   const itens = (dados.itens || []).map((i, k) => limparItem(i, k));
   if (!itens.length) throw new ErroUsuario('A nota precisa de pelo menos um item.');
   const soma = itens.reduce((s, i) => s + i.valor_total, 0);
@@ -412,6 +429,7 @@ async function salvarContato(id, { nome, telefone, observacoes }) {
 }
 
 async function criarEncomenda(d) {
+  exigirLicenca();
   const produto = String(d.produto || '').trim();
   if (!produto) throw new ErroUsuario('Informe o produto encomendado.');
   const contato_id = d.contato_id || (d.novo_contato ? await criarContato(d.novo_contato) : null);
@@ -772,7 +790,8 @@ async function comBotao(btn, fn) {
 function saudacao() {
   const h = Number(new Date().toLocaleString('en-US', { hour: 'numeric', hour12: false, timeZone: 'America/Sao_Paulo' }));
   const periodo = h < 5 || h >= 18 ? 'Boa noite' : h < 12 ? 'Bom dia' : 'Boa tarde';
-  const nomes = ['Giba', 'Gilberto', 'Beto'];
+  const nomes = MARCA().nomes;
+  if (!nomes.length) return { titulo: `${periodo}!`, frase: 'Chegou mercadoria? Manda a foto da nota.' };
   const nome = nomes[Math.floor(Math.random() * nomes.length)];
   const formas = [`${periodo}, ${nome}!`, `Olá, ${nome}!`, `${periodo}, ${nome}!`, `E aí, ${nome}!`, `Fala, ${nome}!`];
   const frases = [
@@ -849,16 +868,16 @@ function montarEstrutura() {
   $('#raiz').innerHTML = `
     <div class="app">
       <aside class="sidebar">
-        <a href="#inicio" class="logo"><span class="marca">G</span><span>Notas do Giba<small>Compras & encomendas</small></span></a>
+        <a href="#inicio" class="logo"><span class="marca">${esc(MARCA().letra)}</span><span>${esc(MARCA().titulo)}<small>Compras & encomendas</small></span></a>
         <a href="#enviar" class="btn primario cta">${ic('camera')} Enviar nota fiscal</a>
         ${MENU.map((m) => `<a class="nav-link" href="#${m.rota}" data-rota="${m.rota}">${ic(m.icone)} ${m.nome}${m.badge ? '<span class="badge num-alerta" data-badge hidden></span>' : ''}</a>`).join('')}
         <div class="rodape tiny" id="status-sistema"></div>
       </aside>
       <header class="topo-mobile">
-        <a href="#inicio" class="logo"><span class="marca">G</span> Notas do Giba</a>
+        <a href="#inicio" class="logo"><span class="marca">${esc(MARCA().letra)}</span> ${esc(MARCA().titulo)}</a>
         <a href="#ajustes" class="btn fantasma icone" aria-label="Ajustes">${ic('ajustes')}</a>
       </header>
-      <main class="main"><div class="conteudo" id="pagina"></div></main>
+      <main class="main"><div class="conteudo" id="aviso-licenca"></div><div class="conteudo" id="pagina"></div></main>
       <nav class="bottom-nav">
         <a href="#inicio" data-rota="inicio">${ic('casa')}Início</a>
         <a href="#notas" data-rota="notas">${ic('nota')}Notas</a>
@@ -935,10 +954,10 @@ window.addEventListener('hashchange', async () => {
   }
 });
 
-window.addEventListener('hashchange', () => { if (/^#conectar-/.test(location.hash)) location.reload(); });
+window.addEventListener('hashchange', () => { if (/^#(conectar|ativar)-/.test(location.hash)) location.reload(); });
 
 function render() {
-  if (/^#(chave|conectar)-/.test(location.hash)) return; // links de configuração são tratados à parte
+  if (/^#(chave|conectar|ativar)-/.test(location.hash)) return; // links de configuração são tratados à parte
   S.renderPendente = false;
   const pag = $('#pagina');
   if (!pag) return;
@@ -1174,6 +1193,7 @@ function paginaEnviar(pag) {
       <input type="file" id="in-arquivo" accept="image/*,application/pdf,.pdf,.xml,text/xml,application/xml" multiple hidden />
       <p class="tiny so-desktop">Ou arraste os arquivos para cá.</p>
     </div>
+    ${PRO?.DEMO ? `<div class="card pad secao centro"><h3>Demonstração</h3><p class="muted small mb-sm">Aqui a leitura é simulada com uma nota de exemplo em dólar. Na sua loja, a IA lê a foto da sua nota.</p><button class="btn primario grande" id="nota-exemplo">${ic('nota')} Lançar a nota de exemplo</button></div>` : ''}
     <div id="lista-envio"></div>
     <div class="dicas">
       <div>${ic('luz')}<span><b>Boa luz</b>, sem sombra e sem flash estourando.</span></div>
@@ -1226,6 +1246,11 @@ function paginaEnviar(pag) {
   };
 
   const enviar = async () => {
+    try {
+      exigirLicenca({ foto: !envio.some((a) => a.tipo === 'xml') });
+    } catch (e) {
+      return falhou(e);
+    }
     const etapas = ['Enviando a foto…', 'Lendo os itens…', 'Conferindo os valores…', 'Procurando encomendas dos clientes…', 'Quase lá…'];
     const inicioLeitura = Date.now();
     const ov = document.createElement('div');
@@ -1286,6 +1311,13 @@ function paginaEnviar(pag) {
   };
 
   $('#bt-camera').onclick = () => $('#in-camera').click();
+  $('#nota-exemplo')?.addEventListener('click', (ev) =>
+    comBotao(ev.currentTarget, async () => {
+      const n = await criarNota(NOTA_DEMO(), { origem: 'manual' });
+      S.flash = { nota: n.id, vinculadas: n.vinculadas };
+      ir(`nota-${n.id}`);
+    }),
+  );
   $('#bt-arquivo').onclick = () => $('#in-arquivo').click();
   $('#in-camera').onchange = (e) => (adicionar([...e.target.files]), (e.target.value = ''));
   $('#in-arquivo').onchange = (e) => (adicionar([...e.target.files]), (e.target.value = ''));
@@ -2133,7 +2165,7 @@ function paginaAjustes(pag) {
       </div>
       <div class="linha"><button class="btn primario grande" id="salvar">${ic('check')} Salvar ajustes</button></div>
     </form>
-    ${LOCAL ? secaoSync() + secaoLocal() : `<div class="card pad secao largo-760">
+    ${LOCAL ? (PRO ? secaoPlano() : '') + (PRO?.DEMO ? '' : secaoSync() + secaoLocal()) : `<div class="card pad secao largo-760">
       <h2 class="mb-sm">Sobre este site</h2>
       <p class="small muted">${S.sample ? '✓ Leitura automática de fotos de notas ativa (usa o Claude da sua conta).' : '⚠ Leitura de fotos indisponível nesta tela. Abra pelo claude.ai com a sua conta.'}</p>
       <p class="small muted">Os dados ficam salvos com segurança e aparecem iguais no celular e no computador.</p>
@@ -2216,6 +2248,7 @@ function secaoSync() {
 }
 
 function ligarSecaoSync() {
+  if (PRO?.DEMO) return;
   $('#ligar-sync')?.addEventListener('click', async () => {
     if (!(await confirmar('Ligar a sincronização?', 'Os dados deste aparelho vão para a nuvem e passam a aparecer em todos os aparelhos conectados.', { botao: 'Ligar' }))) return;
     conectarEspaco();
@@ -2266,6 +2299,7 @@ function secaoLocal() {
 }
 
 function ligarSecaoLocal() {
+  if (PRO?.DEMO) return;
   LOCAL.espaco().then((e) => {
     const el = $('#espaco');
     if (!el || !e) return;
@@ -2297,7 +2331,7 @@ function ligarSecaoLocal() {
       const blob = await LOCAL.exportar();
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `notas-giba-backup-${diaLocal(agoraISO())}.json`;
+      a.download = `${PRO ? 'prospec-notas' : 'notas-giba'}-backup-${diaLocal(agoraISO())}.json`;
       document.body.append(a);
       a.click();
       setTimeout(() => (URL.revokeObjectURL(a.href), a.remove()), 1000);
@@ -2322,16 +2356,24 @@ function ligarSecaoLocal() {
 // início
 // ============================================================
 async function iniciar() {
+  const ativacao = PRO ? await PRO.iniciar() : null;
+  if (PRO && PRO.estado === 'sem' && !/^#conectar-/.test(location.hash)) return telaAtivacao(ativacao);
+  if (PRO) aplicarCor(PRO.dados?.cor);
+  if (ativacao?.chave) LOCAL.salvarChave(ativacao.chave);
+  if (ativacao && !ativacao.ok) setTimeout(() => toast('Esse link de ativação não é válido. Peça um novo no suporte.', 'erro'), 300);
   montarEstrutura();
+  desenharAviso();
   render();
   const cl = window.claude;
   if (!cl?.use) return semAcesso('Abra este site pelo link do claude.ai, entrando com a sua conta.');
-  if (LOCAL) document.title = 'Notas do Giba';
+  if (LOCAL) document.title = MARCA().titulo;
   const chaveDoLink = lerChaveDoLink();
   if (LOCAL) {
     const conexao = LOCAL.lerLinkConexao();
     if (conexao) {
       if (conexao.k) LOCAL.salvarChave(conexao.k);
+      if (PRO && conexao.l) await PRO.usar(conexao.l, { trocar: true });
+      if (PRO && PRO.estado === 'sem') return telaAtivacao({ ok: false });
       if (!LOCAL.sincronizacao.disponivel) toast('A sincronização ainda não está configurada no site.', 'erro');
       else if (conexao.e !== LOCAL.sincronizacao.espaco) {
         await conectarEspaco(conexao.e);
@@ -2352,6 +2394,7 @@ async function iniciar() {
   S.db = db;
   S.assets = assets;
   S.sample = sample;
+  if (PRO?.DEMO) await semearDemo();
   if (sample) S.limites = await sample.limits().catch(() => null);
   if (S.sample && S.limites && !S.limites.images) S.sample = null;
   if (chaveDoLink) toast(S.sample ? 'Leitura automática de fotos ligada neste aparelho ✓' : 'Não consegui ligar a leitura de fotos. Cole a chave em Ajustes.', S.sample ? '' : 'erro');
@@ -2360,7 +2403,98 @@ async function iniciar() {
     if (!pronto()) semAcesso('Não consegui carregar os dados. Verifique a internet e recarregue a página.');
   }, 15000);
   assinar();
+  if (PRO && !PRO.DEMO) sincronizarLicenca(ativacao?.ok);
   const checar = setInterval(() => pronto() && (clearTimeout(espera), clearInterval(checar)), 300);
+}
+
+// ============================================================
+// versão vendida: ativação, cor da loja, avisos de vencimento e demonstração
+// ============================================================
+function aplicarCor(cor) {
+  if (!/^#[0-9a-f]{6}$/i.test(cor || '')) return;
+  const st = document.createElement('style');
+  const claro = `--brand:${cor};--brand-hover:color-mix(in srgb,${cor} 85%,#000);--brand-soft:color-mix(in srgb,${cor} 11%,#fff);--brand-ink:color-mix(in srgb,${cor} 80%,#000)`;
+  const escuro = `--brand:color-mix(in srgb,${cor} 72%,#fff);--brand-hover:color-mix(in srgb,${cor} 60%,#fff);--brand-soft:color-mix(in srgb,${cor} 26%,#111);--brand-ink:color-mix(in srgb,${cor} 40%,#fff)`;
+  st.textContent = `:root{${claro}}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${escuro}}.btn.primario,.logo .marca,.kpi.destaque,.bottom-nav .camera{background:${cor}!important}}.kpi.destaque{border-color:transparent}`;
+  document.head.append(st);
+}
+
+const falarSuporte = (texto) => `https://wa.me/${SUPORTE}?text=${encodeURIComponent(texto)}`;
+
+function telaAtivacao(ativacao) {
+  document.title = 'PROSPEC Notas';
+  $('#raiz').innerHTML = `<div class="ativar"><div class="card pad">
+    <h1>PROSPEC Notas</h1>
+    <p class="muted">${ativacao && !ativacao.ok ? 'Este link de ativação não é válido. Confira se copiou inteiro ou peça um novo.' : 'Este aparelho ainda não está ligado a uma loja. Cole aqui o link que você recebeu no WhatsApp.'}</p>
+    <form id="form-ativar" class="pilha"><label class="campo" for="cod-ativar">Link de ativação ou de conexão<input id="cod-ativar" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…" /></label>
+    <button class="btn primario grande bloco">Abrir minha loja</button></form>
+    <div class="pilha mt"><a class="btn wa bloco" href="${esc(falarSuporte('Olá! Preciso do link de ativação do PROSPEC Notas.'))}" target="_blank" rel="noopener">${ic('whats')} Falar com a Prospec</a>
+    <a class="btn bloco" href="?demo">Ver a demonstração</a></div></div></div>`;
+  $('#form-ativar').onsubmit = (ev) => {
+    ev.preventDefault();
+    const h = $('#cod-ativar').value.replace(/\s+/g, '').match(/(ativar|conectar)-.+$/);
+    if (!h) return toast('Isso não parece o link da Prospec. Copie a mensagem inteira e cole de novo.', 'erro');
+    history.replaceState(null, '', location.pathname + '#' + h[0]);
+    location.reload();
+  };
+}
+
+function secaoPlano() {
+  if (PRO.DEMO) return `<div class="card pad secao largo-760"><h2>Demonstração</h2><p class="small muted">Na sua loja, aqui ficam a leitura de fotos, a conexão entre celular e computador e o backup.</p></div>`;
+  const d = PRO.dados;
+  const planos = { essencial: 'Essencial', loja: 'Loja', plus: 'Plus', teste: 'Teste' };
+  return `<div class="card pad secao largo-760" id="plano">
+      <h2>Sua assinatura</h2>
+      <p class="mb-sm">Plano <b>${esc(planos[d.plano] || d.plano || '')}</b>${d.notas ? `, até ${Number(d.notas)} notas por foto por mês` : ''}. ${PRO.diasRestantes >= 0 ? 'Válida até' : 'Venceu em'} <b>${dataBR(d.ate)}</b>.</p>
+      <div class="linha"><a class="btn wa" href="${esc(falarSuporte(`Olá! Sou da loja ${d.loja} e preciso de ajuda com o PROSPEC Notas.`))}" target="_blank" rel="noopener">${ic('whats', 'sm')} Suporte</a>
+      <a class="btn" href="termos.html" target="_blank" rel="noopener">Termos e privacidade</a></div>
+    </div>`;
+}
+
+function desenharAviso() {
+  const el = $('#aviso-licenca');
+  if (!el || !PRO) return;
+  const loja = PRO.dados?.loja || '';
+  const renovar = `<a href="${esc(falarSuporte(`Olá! Quero renovar o PROSPEC Notas da loja ${loja}.`))}" target="_blank" rel="noopener"><b>Renovar no WhatsApp</b></a>`;
+  const d = PRO.diasRestantes;
+  let texto = '';
+  if (PRO.DEMO) texto = `<strong>Demonstração com dados de exemplo.</strong> Mexa à vontade: tudo volta ao início quando a página recarrega. <a href="${esc(falarSuporte('Olá! Vi a demonstração do PROSPEC Notas e quero testar na minha loja.'))}" target="_blank" rel="noopener"><b>Quero na minha loja</b></a>`;
+  else if (PRO.estado === 'vencida') texto = `<strong>Assinatura vencida.</strong> Você continua vendo tudo e pode baixar o backup em Ajustes, mas não dá para lançar notas e encomendas novas. ${renovar}`;
+  else if (PRO.estado === 'tolerancia') texto = `<strong>Sua assinatura venceu em ${dataBR(PRO.dados.ate)}.</strong> ${PRO.diasDeTolerancia === 0 ? 'Hoje é o último dia para lançar notas.' : `Ainda dá para lançar notas por ${PRO.diasDeTolerancia} dia${PRO.diasDeTolerancia > 1 ? 's' : ''}.`} ${renovar}`;
+  else if (d !== null && d <= 3) texto = `Sua assinatura ${d === 0 ? 'vence hoje' : `vence em ${d} dia${d > 1 ? 's' : ''}`}. ${renovar}`;
+  el.innerHTML = texto ? `<div class="alerta aviso mb">${ic(PRO.DEMO ? 'luz' : 'alerta')}<div>${texto}</div></div>` : '';
+}
+
+// A renovação feita em um aparelho chega aos outros pela sincronização.
+function sincronizarLicenca(acabouDeAtivar) {
+  const ref = S.db.doc('config/licenca');
+  if (acabouDeAtivar) {
+    ref.set({ codigo: PRO.codigo }).catch(() => {});
+    toast(`Tudo certo! ${PRO.dados.loja} ativada até ${dataBR(PRO.dados.ate)} ✓`);
+  }
+  ref.onSnapshot(async (s) => {
+    const c = s.data()?.codigo;
+    if (c && c !== PRO.codigo && (await PRO.usar(c))) { desenharAviso(); agendarRender(); }
+  }, () => {});
+}
+
+const NOTA_DEMO = () => ({
+  numero: '004512', emitente_nome: 'Fornecedor Exemplo Import', data_emissao: diaLocal(agoraISO()), moeda: 'USD', markup_padrao: 35, frete: 0,
+  itens: [
+    { descricao: 'IPHONE 15 128GB BLACK', nome: 'iPhone 15 128GB Preto', quantidade: 2, valor_unitario: 560, valor_total: 1120 },
+    { descricao: 'PERF LATTAFA ASAD EDP 100ML', nome: 'Perfume Lattafa Asad EDP 100ml', quantidade: 6, valor_unitario: 21, valor_total: 126 },
+    { descricao: 'REDMI BUDS 6 PLAY WHITE', nome: 'Fone Redmi Buds 6 Play Branco', quantidade: 5, valor_unitario: 11, valor_total: 55 },
+  ],
+});
+async function semearDemo() {
+  for (const c of ['notas', 'contatos', 'encomendas']) for (const d of (await S.db.collection(c).get()).docs) await S.db.doc(`${c}/${d.id}`).delete();
+  await S.db.doc('config/ajustes').set({ ...AJUSTES_PADRAO, markup_padrao: 35, nome_loja: 'Loja Exemplo', cotacao_modo: 'fixa', cotacao_fixa: 5.4 });
+  const pessoas = [['Ana Exemplo', '4700000001'], ['Bruno Exemplo', '4700000002'], ['Carla Exemplo', '4700000003']];
+  const pedidos = ['iPhone 15 128GB', 'Lattafa Asad 100ml', 'Redmi Buds 6 Play'];
+  for (let i = 0; i < pessoas.length; i++) {
+    await S.db.doc(`contatos/demo${i}`).set({ nome: pessoas[i][0], telefone: pessoas[i][1], observacoes: '', criado_em: agoraISO() });
+    await S.db.doc(`encomendas/demo${i}`).set({ contato_id: `demo${i}`, produto: pedidos[i], quantidade: 1, valor_combinado: null, observacoes: '', status: 'aguardando', nota_id: null, item_id: null, criado_em: agoraISO(), chegou_em: null, avisado_em: null, entregue_em: null });
+  }
 }
 
 function semAcesso(msg) {

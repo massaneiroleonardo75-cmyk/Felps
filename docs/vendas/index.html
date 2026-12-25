@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROSPEC Notas: preço de venda a partir da foto da nota</title>
+<meta name="description" content="Sistema para lojas de importados, celulares e perfumes: fotografe a nota, veja o preço de venda em reais e avise o cliente que encomendou.">
+<meta name="theme-color" content="#1240e0"><link rel="icon" href="../app/icone.svg" type="image/svg+xml">
+<style>
+:root{--azul:#1240e0;--tinta:#10142a;--texto:#454b63;--linha:#d9deec;--claro:#f1f4fd;--fundo:#fff;color-scheme:light}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:17px/1.55 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--texto);background:var(--fundo)}
+.w{max-width:1080px;margin:0 auto;padding:0 20px}
+h1,h2,h3{color:var(--tinta);line-height:1.12;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(36px,6.2vw,62px);font-weight:800}h2{font-size:clamp(27px,3.6vw,38px);font-weight:750}h3{font-size:19px;letter-spacing:-.01em}
+p{margin:0}a{color:var(--azul)}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.marca{font-weight:800;color:var(--tinta);font-size:19px;letter-spacing:-.02em;text-decoration:none}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;border-radius:10px;font-weight:650;text-decoration:none;background:var(--azul);color:#fff;border:2px solid var(--azul)}
+.bt:hover{background:#0e33b4;border-color:#0e33b4}.bt.v{background:transparent;color:var(--azul)}.bt.v:hover{background:var(--claro)}
+.bt.p{min-height:44px;padding:0 16px;font-size:16px}
+:focus-visible{outline:3px solid #7d98ff;outline-offset:3px}
+.topo{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center;padding:44px 0 0}
+.topo p{font-size:20px;margin:22px 0 28px;max-width:33em}.acoes{display:flex;gap:12px;flex-wrap:wrap}
+.tela{border-radius:26px;border:8px solid var(--tinta);width:100%;max-width:310px;display:block;height:auto}
+.palco{background:var(--azul);border-radius:28px 28px 0 0;padding:44px 24px 0;display:flex;justify-content:center;align-items:flex-start;overflow:hidden;height:520px}
+section{padding:84px 0}.azul{background:var(--claro)}
+.conta{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;margin-top:0}
+.campos{display:grid;gap:14px}.campos label{display:grid;gap:6px;font-weight:600;color:var(--tinta);font-size:16px}
+.campos input{font:inherit;font-size:18px;min-height:50px;border:1.5px solid #aab3cf;border-radius:10px;padding:0 14px;background:#fff;color:var(--tinta);width:100%}
+output{display:block;font-size:clamp(38px,6vw,58px);font-weight:800;color:var(--azul);letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1;margin:8px 0}
+.passos{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:36px}.passos h3{margin-bottom:8px;padding-top:16px;border-top:3px solid var(--azul)}
+.lista{display:grid;grid-template-columns:1fr 1fr;gap:48px}.lista ul{padding:0;margin:18px 0 0;list-style:none}.lista li{padding:12px 0;border-top:1px solid var(--linha)}
+.tab{overflow-x:auto;margin-top:30px}table{border-collapse:collapse;width:100%;}th,td{text-align:left;padding:15px 14px 15px 0;border-bottom:1px solid var(--linha);color:var(--tinta)}thead th{font-size:15px;color:var(--texto);font-weight:600}small{font-size:15px;color:var(--texto)}td b{white-space:nowrap;font-size:21px}
+.nota{margin-top:20px;max-width:46em}
+details{border-top:1px solid var(--linha);padding:16px 0}details:last-of-type{border-bottom:1px solid var(--linha)}summary{cursor:pointer;font-weight:650;color:var(--tinta);font-size:18px;min-height:32px}details p{margin-top:10px;max-width:44em}
+.fim{background:var(--azul);color:#fff}.fim h2{color:#fff}.fim p{margin:14px 0 26px;font-size:19px;max-width:34em}.fim .bt{background:#fff;color:var(--azul);border-color:#fff}.fim .v{background:transparent;color:#fff}.fim .v:hover{background:#0e33b4}
+footer{padding:26px 0;font-size:15px}
+@media(max-width:800px){.topo,.conta,.lista,.passos{grid-template-columns:1fr;gap:32px}section{padding:60px 0}.topo{padding-top:24px}.palco{height:430px}.passos{gap:24px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<div class="w"><header><a class="marca" href="#">PROSPEC Notas</a><a class="bt v p" href="../app/?demo">Testar agora</a></header>
+<main class="topo"><div><h1>Fotografe a nota e saiba por quanto vender</h1>
+<p>Para lojas de importados, celulares e perfumes. O sistema lê os itens, converte o dólar, aplica a sua porcentagem e mostra qual cliente estava esperando cada produto.</p>
+<div class="acoes"><a class="bt" href="../app/?demo">Testar com nota de exemplo</a><a class="bt v" data-wa="Olá! Vi o PROSPEC Notas e quero saber como funciona na minha loja.">Falar no WhatsApp</a></div></div>
+<div class="palco"><img class="tela" src="nota.webp" width="390" height="844" alt="Nota de exemplo em dólar no PROSPEC Notas, com total investido, valor de venda e encomendas encontradas"></div></main></div>
+<section class="azul"><div class="w conta"><div><h2>Faça a conta de um produto</h2><p style="margin-top:14px">É a mesma conta que o sistema faz sozinho em todos os itens da nota. Troque os valores pelos seus.</p>
+<div style="margin-top:28px"><span>Preço de venda</span><output id="venda" for="custo dolar pct"></output><span id="lucro"></span></div></div>
+<form class="campos" onsubmit="return false"><label>Custo em dólar<input id="custo" inputmode="decimal" value="560"></label><label>Quanto você paga no dólar (R$)<input id="dolar" inputmode="decimal" value="5,40"></label><label>Sua porcentagem sobre o custo (%)<input id="pct" inputmode="decimal" value="35"></label></form></div></section>
+<section><div class="w"><h2>Da caixa aberta ao cliente avisado</h2><div class="passos">
+<div><h3>Anote a encomenda</h3><p>Nome, WhatsApp e o produto que a pessoa pediu.</p></div>
+<div><h3>Mande a nota</h3><p>Foto, PDF ou XML. Você confere os itens lidos e ajusta a porcentagem se quiser.</p></div>
+<div><h3>Avise quem pediu</h3><p>O sistema encontra as encomendas dentro da nota e abre o WhatsApp com a mensagem e o valor prontos.</p></div></div></div></section>
+<section style="padding-top:0"><div class="w lista"><div><h2>O que ele faz</h2><ul><li>Lê nota nacional e nota de fornecedor em dólar</li><li>Calcula preço, retorno e margem por item</li><li>Funciona no celular e no computador, com os mesmos dados</li><li>Abre sem internet e envia depois</li><li>Baixa o backup de tudo quando você quiser</li></ul></div>
+<div><h2>O que ele não faz</h2><ul><li>Não emite nota fiscal</li><li>Não controla caixa nem contas a pagar</li><li>Não substitui o seu contador</li><li>Não dispensa conferir: foto ruim pode ser lida errado</li></ul></div></div></section>
+<section class="azul" id="precos"><div class="w"><h2>Preços</h2><div class="tab"><table><thead><tr><th>Plano</th><th>Por mês</th><th>Por ano</th></tr></thead><tbody>
+<tr><td>Essencial<br><small>até 40 fotos de nota por mês</small></td><td><b>R$ 49</b></td><td>R$ 490</td></tr><tr><td>Loja<br><small>até 150 fotos de nota por mês</small></td><td><b>R$ 79</b></td><td>R$ 790</td></tr><tr><td>Plus<br><small>até 400 fotos de nota por mês</small></td><td><b>R$ 129</b></td><td>R$ 1.290</td></tr></tbody></table></div>
+<p class="nota">Nota por XML ou digitada não conta no limite. A implantação custa R$ 350, uma vez: deixamos com o nome e a cor da loja, conectamos os aparelhos e ensinamos a equipe. No plano mensal não há fidelidade.</p></div></section>
+<section><div class="w"><h2 style="margin-bottom:26px">Perguntas comuns</h2>
+<details><summary>Preciso instalar alguma coisa?</summary><p>Não. Você abre um link e pode adicionar à tela de início do celular, como um aplicativo.</p></details>
+<details><summary>Quem vê os dados da minha loja?</summary><p>Quem tem o link secreto da sua loja. Os dados ficam no aparelho e, com a sincronização ligada, na nuvem do Google. A Prospec cuida do sistema e não repassa seus dados.</p></details>
+<details><summary>Para onde vai a foto da nota?</summary><p>Para o serviço de inteligência artificial do Google, que lê os itens. No plano gratuito dele, o Google pode usar as imagens para melhorar o serviço. Se preferir, use o XML ou digite a nota.</p></details>
+<details><summary>E se eu parar de pagar?</summary><p>Você continua vendo tudo e pode baixar o backup. Só não lança notas e encomendas novas.</p></details></div></section>
+<section class="fim"><div class="w"><h2>Teste com uma nota da sua loja</h2><p>Chame no WhatsApp. Se for em Jaraguá do Sul ou região, a gente mostra aí no balcão.</p><div class="acoes"><a class="bt" data-wa="Olá! Quero testar o PROSPEC Notas com uma nota da minha loja.">Chamar no WhatsApp</a><a class="bt v" href="../app/?demo">Abrir a demonstração</a></div></div></section>
+<footer class="w">PROSPEC Notas, da Prospec, Jaraguá do Sul/SC. <a href="../app/termos.html">Termos e privacidade</a></footer>
+<script>
+const FONE='554799070029';document.querySelectorAll('[data-wa]').forEach(a=>{a.href='https://wa.me/'+FONE+'?text='+encodeURIComponent(a.dataset.wa);a.target='_blank';a.rel='noopener'});
+const $=i=>document.getElementById(i),n=i=>{const v=$(i).value.trim();return parseFloat(v.includes(',')?v.replace(/\./g,'').replace(',','.'):v)||0},R=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function conta(){const c=n('custo')*n('dolar'),v=c*(1+n('pct')/100);$('venda').textContent=R(v);$('lucro').textContent='Custo de '+R(c)+' e retorno de '+R(v-c)+', antes de impostos e taxas.'}
+['custo','dolar','pct'].forEach(i=>$(i).addEventListener('input',conta));conta();
+</script></body></html>
