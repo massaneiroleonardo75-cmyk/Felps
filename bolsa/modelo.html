@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radar da bolsa</title>
+<meta name="claude:search" content="Painel diário da bolsa brasileira, em português, que ordena ações, fundos imobiliários, ETFs e BDRs da melhor para a pior nota. A pessoa troca de perfil, filtra, busca, marca favoritos e abre cada ativo para ver gráfico, fatores da nota e calculadora de quantidade com stop. Mostra também a simulação histórica contra Ibovespa e Tesouro Selic. Fundo branco com azul forte; também chamado de screener ou ranking de ações.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Spectral:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#f0f0f5);--mut:light-dark(#5d5f6b,#a3a6b8);--line:light-dark(#dddfe6,#2a2d42);--soft:light-dark(#f2f3f7,#171929);--ac:light-dark(#1d2bd8,#8e9aff);--field:light-dark(#1d2bd8,#1a2170);--up:light-dark(#008a17,#0aac23);--dn:light-dark(#d23233,#eb6263);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding-inline:max(4vw,16px)}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,50px);max-width:20ch}h2{font-size:clamp(26px,3vw,36px)}p{margin:0;max-width:70ch}
+header{background:var(--field);color:#fff;padding-block:28px}
+header .w{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:end}
+header p{margin-top:12px;color:#e2e5ff}
+dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}dt{font-size:14px;color:#d3d7ff}dd{margin:0;font-size:24px;font-weight:600}
+#velho{background:#ffd9d2;color:#5a1108;padding:12px 0}
+button,input,select{font:inherit;color:inherit;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:0 14px}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}label>*{color:var(--ink);font-size:16px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.ctl{display:grid;gap:14px;padding-block:22px 14px}.fil{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.per{display:grid;gap:8px}.per p{font-size:15px;color:var(--mut)}.per b{color:var(--ink)}
+.r{display:grid;grid-template-columns:52px minmax(0,1.7fr) 110px 92px 82px 82px 82px 128px 104px;gap:12px;align-items:center}
+.cab{font-size:14px;color:var(--mut);padding:8px 0;border-bottom:2px solid var(--ink)}.cab>:nth-child(n+4):nth-child(-n+7){text-align:right}
+.it{border-bottom:1px solid var(--line)}.it>button{width:100%;border:0;border-radius:0;background:none;padding:10px 0;text-align:left}.it>button:hover{background:var(--soft)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{font:500 24px/1 Spectral,serif}.pos small{display:block;font:500 13px/1.4 Inter,sans-serif;color:var(--mut);white-space:nowrap}
+.tk b{font-size:17px}.tk span{display:block;font-size:14px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);border-radius:4px}
+.nota{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:center;font-weight:600;font-variant-numeric:tabular-nums}
+.sit{font-size:14px}.sit::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--c)}
+.up::before{content:"▲ ";color:var(--up);font-size:.75em}.dn::before{content:"▼ ";color:var(--dn);font-size:.75em}
+svg{display:block;width:100%;overflow:visible}svg text{fill:var(--mut);font-size:13px}
+.det{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:28px;padding:14px 0 26px}.det h3,.how h3{font-size:16px;margin:0 0 10px}
+.g{position:relative}.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:6px;font-size:13px;white-space:nowrap;z-index:2}
+.fa{display:grid;grid-template-columns:minmax(0,1fr) 70px 28px;gap:8px;align-items:center;font-size:14px;margin-bottom:7px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:5px 12px;font-size:15px}.kv span{color:var(--mut)}.kv b{text-align:right;font-variant-numeric:tabular-nums}
+.obs{font-size:14px;color:var(--mut);margin-top:10px}.fav[aria-pressed=true]{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+#mais{margin:18px 0 0}#trav{padding:0}#mais~*:last-child{margin-bottom:0}.calc{margin-top:44px}.calc{background:var(--soft);padding-block:22px}.calc .w{display:grid;grid-template-columns:minmax(0,1fr) 170px 170px;gap:18px;align-items:end}.calc h2{font-size:24px;margin-bottom:6px}.calc input{width:100%}
+.sim{padding-block:44px}.sim>*+*{margin-top:16px}.lg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}.lg span::before{content:"";display:inline-block;width:16px;height:3px;background:var(--c);margin-right:7px;vertical-align:middle}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:500}
+.how{background:var(--field);color:#fff;padding-block:40px}.how ul{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:24px}.how li{color:#e2e5ff;font-size:15px}.how h3{color:#fff;margin-bottom:4px}
+@media(max-width:1000px){.r{grid-template-columns:46px minmax(0,1fr) 88px 80px 112px}.x{display:none}.cab>:nth-child(4),.cab>:nth-child(5){text-align:right}.det{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.det>:first-child{grid-column:1/-1}}
+@media(max-width:600px){header .w,.det{grid-template-columns:minmax(0,1fr)}.r{grid-template-columns:54px minmax(0,1fr) 82px 30px;gap:8px}.y{display:none}.nota{grid-template-columns:1fr;text-align:right}.nota .bar{display:none}.calc .w{grid-template-columns:1fr 1fr}.calc .w>div{grid-column:1/-1}th,td{padding:9px 5px;font-size:13px}}
+</style></head><body>
+<div id="velho" hidden><div class="w">As cotações estão desatualizadas. Confira o preço na sua corretora antes de decidir.</div></div>
+<header><div class="w"><div><h1 id="tit">Radar da bolsa</h1><p id="sub"></p></div><dl id="kpi"></dl></div></header>
+<main>
+<div class="w">
+ <div class="ctl">
+  <div class="per"><div class="seg" id="perfil" role="group" aria-label="Perfil"></div><p id="pdesc"></p></div>
+  <div class="seg" id="tipo" role="group" aria-label="Tipo de investimento"></div>
+  <div class="fil">
+   <label>Buscar<input id="busca" type="search" placeholder="PETR4, banco..." autocomplete="off"></label>
+   <label>Setor<select id="setor"></select></label>
+   <label>Gráfico<select id="sit"><option value="">Todos</option><option value="alta">Tendência de alta</option><option value="mista">Tendência mista</option><option value="esticada">Esticada</option><option value="baixa">Tendência de baixa</option></select></label>
+   <label>Ordenar por<select id="ord"><option value="nota">Melhor nota</option><option value="r1">Alta no dia</option><option value="r21">Alta no mês</option><option value="m12">Alta em 12 meses</option><option value="vol">Menor oscilação</option><option value="liquidez">Mais negociadas</option></select></label>
+   <label>Lista<select id="fav"><option value="">Todos os ativos</option><option value="1">Só favoritos</option></select></label>
+  </div>
+ </div>
+ <div class="r cab" aria-hidden="true"><span>Posição</span><span>Ativo</span><span class="x">6 meses</span><span>Preço</span><span class="y">Dia</span><span class="x">Mês</span><span class="x">12 meses</span><span>Nota</span><span class="x">Gráfico</span></div>
+ <div id="lista"></div>
+ <button id="mais"></button>
+ <p class="obs" id="trav" hidden></p>
+</div>
+<section class="calc"><div class="w"><div><h2>Quanto comprar</h2><p>Preencha e abra um ativo da lista: a quantidade sugerida limita a perda se o stop for atingido.</p></div>
+ <label>Seu capital (R$)<input id="cap" inputmode="decimal" value="10000"></label>
+ <label>Risco por compra (%)<input id="ris" inputmode="decimal" value="1"></label></div></section>
+<section class="sim w"><h2 id="stit"></h2><p id="sdesc"></p><div class="lg" id="leg"></div><div class="g" id="gsim"></div>
+ <div class="scroll"><table><thead><tr><th>Simulação</th><th>Retorno total</th><th>Maior queda</th><th>Melhor quinzena</th><th>Pior quinzena</th></tr></thead><tbody id="tab"></tbody></table></div>
+ <p class="obs" id="sobs"></p></section>
+<section class="how"><div class="w"><h2>Antes de investir</h2><ul>
+ <li><h3>Nota não é previsão</h3>Ela compara cada ativo com os outros do mesmo grupo. Nota 90 quer dizer “melhor que a maioria”, não “90% de chance de subir”.</li>
+ <li><h3>Reserva vem primeiro</h3>Dinheiro que você pode precisar em breve fica melhor no Tesouro Selic ou em CDB com liquidez diária do que em ações.</li>
+ <li><h3>Espalhe o dinheiro</h3>Evite pôr mais de 10% em um só ativo e escolha setores diferentes. A calculadora já aplica esse limite.</li>
+ <li><h3>Leia as notícias</h3>O radar só vê preço e volume. Balanços, dívidas e recuperação judicial não entram na conta. Isto não é recomendação de um analista certificado.</li>
+</ul></div></section>
+</main>
+<script>{
+const D=/*DADOS*/null;
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const N=(x,d=2)=>x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}),pc=(x,d=1)=>(x>0?'+':'')+N(x*100,d)+'%',dt=s=>s.split('-').reverse().join('/');
+const ud=x=>`<span class="${x>0?'up':x<0?'dn':''}">${pc(x)}</span>`;
+const SIT={alta:['Alta','--up'],mista:['Mista','--s4'],esticada:['Esticada','--s2'],baixa:['Baixa','--dn']};
+const PF={equilibrado:['Equilibrado','Prefere ativos que oscilam pouco, subiram em 12 meses e estão perto da máxima do ano.'],agressivo:['Agressivo','Prefere o que mais subiu em 1 e 3 meses, com volume crescente. Busca ganho rápido, com quedas bem maiores.']};
+const FA={estabilidade:'Pouca oscilação',mom12m:'Alta em 12 meses, sem o último',topo52:'Perto da máxima do ano',mom3m:'Alta em 3 meses',mom1m:'Alta em 1 mês',tendencia:'Tendência',volume:'Volume crescendo'};
+const SR={top30:['30 melhores notas','--s1'],ibov:['Ibovespa','--s2'],selic:['Tesouro Selic (LFTS11)','--s3'],todas:['Média de todas as ações','--s4']};
+let st={perfil:'equilibrado',tipo:'acao',favs:[],cap:'10000',ris:'1'};
+try{const g=JSON.parse(localStorage.getItem('radar')||'{}');for(const k in st)if(k in g)st[k]=g[k]}catch{}
+if(!PF[st.perfil])st.perfil='equilibrado';if(!D.tipos[st.tipo])st.tipo='acao';if(!Array.isArray(st.favs))st.favs=[];
+const salva=()=>{try{localStorage.setItem('radar',JSON.stringify(st))}catch{}};
+let aberto=null,tudo=false;
+$('cap').value=st.cap;$('ris').value=st.ris;
+
+const num=s=>{s=String(s).trim();if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const n=+s;return n>0?n:0};
+const am=Math.round(D.amplitude*100),fraco=!D.ibov.acima200;
+$('tit').textContent=fraco?'O mercado está em baixa: escolha com cautela':D.ibov.acima50?'O mercado está em tendência de alta':'O mercado perdeu força nas últimas semanas';
+$('sub').textContent=`${am}% das ações do radar estão acima da média de 50 dias. Preços do fechamento de ${dt(D.data)}.`;
+$('kpi').innerHTML=[['Ibovespa',D.ibov.pontos.toLocaleString('pt-BR')],['No dia',pc(D.ibov.r1)],['Em um mês',pc(D.ibov.r21)],['Ativos avaliados',D.itens.length]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+$('velho').hidden=Date.now()-new Date(D.data+'T18:00:00-03:00')<6*864e5;
+
+const spark=h=>{const a=Math.min(...h),b=Math.max(...h)-a||1;return `<svg class="x" viewBox="0 0 110 30" height="30" preserveAspectRatio="none" aria-hidden="true"><path fill="none" stroke="var(--ac)" stroke-width="1.5" vector-effect="non-scaling-stroke" d="M${h.map((v,i)=>`${(i/(h.length-1)*110).toFixed(1)} ${(28-(v-a)/b*26).toFixed(1)}`).join('L')}"/></svg>`};
+
+// Gráfico de linhas com mira e balão. ls: [{n,c,v}]
+function linhas(el,ls,datas,f){
+ el.innerHTML='<svg role="img"></svg><div class="tip" hidden></div>';
+ const svg=el.firstChild,tip=el.lastChild,H=el.id==='gsim'?300:190,n=ls[0].v.length,all=ls.flatMap(l=>l.v),a=Math.min(...all),b=Math.max(...all),fx=b-a||1;
+ svg.setAttribute('aria-label',ls.map(l=>`${l.n}: de ${f(l.v[0])} a ${f(l.v[n-1])}`).join('; '));
+ let W=0;const M=58,x=i=>M+i/(n-1)*(W-M-8),y=v=>H-26-(v-a)/fx*(H-40);
+ const draw=()=>{W=svg.clientWidth;if(!W)return;svg.setAttribute('height',H);
+  svg.innerHTML=[0,1,2,3].map(i=>{const v=a+fx*i/3;return `<line x1="${M}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${M-8}" y="${y(v)+4}" text-anchor="end">${f(v)}</text>`}).join('')+
+  (datas?`<text x="${M}" y="${H-4}">${dt(datas[0])}</text><text x="${W}" y="${H-4}" text-anchor="end">${dt(datas[n-1])}</text>`:`<text x="${M}" y="${H-4}">há 6 meses</text><text x="${W}" y="${H-4}" text-anchor="end">último pregão</text>`)+
+  ls.map(l=>`<path fill="none" stroke="${l.c}" stroke-width="2" stroke-linejoin="round" d="M${l.v.map((v,i)=>x(i).toFixed(1)+' '+y(v).toFixed(1)).join('L')}"/>`).join('')+'<g></g>'};
+ const mv=e=>{const q=svg.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round((e.clientX-q.left-M)/(W-M-8)*(n-1))));
+  svg.lastChild.innerHTML=`<line x1="${x(i)}" x2="${x(i)}" y1="10" y2="${H-26}" stroke="var(--mut)"/>`+ls.map(l=>`<circle cx="${x(i)}" cy="${y(l.v[i])}" r="4" fill="${l.c}" stroke="var(--bg)" stroke-width="2"/>`).join('');
+  tip.hidden=false;tip.innerHTML=(datas?dt(datas[i]):i===n-1?'último pregão':`há ${n-1-i} pregões`)+ls.map(l=>`<br>${ls.length>1?l.n+': ':''}<b>${f(l.v[i])}</b>`).join('');
+  const w=tip.offsetWidth;tip.style.left=(x(i)+12+w>W?Math.max(0,x(i)-w-12):x(i)+12)+'px'};
+ svg.onpointermove=mv;svg.onpointerdown=mv;svg.onpointerleave=()=>{tip.hidden=true;svg.lastChild.innerHTML=''};
+ const ro=new ResizeObserver(draw);ro.observe(svg)}
+
+function detalhe(x){
+ const cap=num($('cap').value),ris=num($('ris').value),st2=x.preco*(1-2*x.atr),alvo=x.preco*(1+3*x.atr);
+ const q=Math.floor(Math.min(cap*ris/100/(x.preco*2*x.atr),cap*.1/x.preco)),p=x.perfis[st.perfil];
+ return `<div class="det"><div><h3>Preço nos últimos 6 meses</h3><div class="g" id="gdet"></div></div>
+ <div><h3>Por que essa nota</h3>${Object.entries(D.perfis[st.perfil]).map(([k,w])=>`<div class="fa"><span>${FA[k]} (peso ${Math.round(w*100)}%)</span><div class="bar"><i style="width:${p.partes[k]}%"></i></div><b>${p.partes[k]}</b></div>`).join('')}
+ <div class="kv" style="margin-top:14px"><span>No dia</span><b>${pc(x.r1)}</b><span>No mês</span><b>${pc(x.r21)}</b><span>Em 12 meses</span><b>${pc(x.m12)}</b><span>Oscilação anual</span><b>${N(x.vol*100,0)}%</b><span>IFR (14 dias)</span><b>${x.rsi}</b><span>Negociado por dia</span><b>R$ ${N(x.liquidez/1e6,1)} mi</b></div></div>
+ <div><h3>Plano de compra</h3><div class="kv"><span>Último preço</span><b>R$ ${N(x.preco)}</b><span>Stop de referência</span><b>R$ ${N(st2)}</b><span>Alvo de referência</span><b>R$ ${N(alvo)}</b><span>Quantidade</span><b>${q}</b><span>Valor investido</span><b>R$ ${N(q*x.preco)}</b><span>Perda no stop</span><b>R$ ${N(q*x.preco*2*x.atr)}</b></div>
+ <p class="obs">${q?'Stop e alvo vêm da oscilação diária média (2 e 3 vezes). Em dia de pânico a venda pode sair abaixo do stop.':'Com esse capital e risco não dá para comprar uma unidade.'}</p><button class="fav" id="fv" aria-pressed="${st.favs.includes(x.t)}" style="margin-top:12px">${st.favs.includes(x.t)?'Remover dos favoritos':'Adicionar aos favoritos'}</button></div></div>`}
+
+const seg=(id,ops)=>{$(id).innerHTML=ops.map(([k,n])=>`<button id="${id}-${k}" data-k="${k}" aria-pressed="${st[id]===k}">${esc(n)}</button>`).join('')};
+function setores(){const s=[...new Set(D.itens.filter(x=>x.tipo===st.tipo).map(x=>x.setor))].sort((a,b)=>a.localeCompare(b,'pt'));$('setor').innerHTML='<option value="">Todos</option>'+s.map(v=>`<option>${esc(v)}</option>`).join('');$('setor').disabled=s.length<2}
+const semAc=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function lista(){
+ const b=semAc($('busca').value.trim()),o=$('ord').value,P=x=>x.perfis[st.perfil];
+ let l=D.itens.filter(x=>x.tipo===st.tipo&&(!b||semAc(x.t+' '+x.nome+' '+x.setor).includes(b))&&(!$('setor').value||x.setor===$('setor').value)&&(!$('sit').value||x.sit===$('sit').value)&&(!$('fav').value||st.favs.includes(x.t)));
+ l.sort(o==='nota'?(a,c)=>P(a).pos-P(c).pos:o==='vol'?(a,c)=>a.vol-c.vol:(a,c)=>c[o]-a[o]);
+ const tot=l.length;if(!tudo)l=l.slice(0,30);
+ $('lista').innerHTML=l.map(x=>{const p=P(x),m=p.antes?p.antes-p.pos:null,s=SIT[x.sit];return `<div class="it"><button id="b-${esc(x.t)}" data-t="${esc(x.t)}" class="r" aria-expanded="${aberto===x.t}"><span class="pos">${p.pos}<small>${m===null?'novo':m>0?'subiu '+m:m<0?'caiu '+-m:'igual'}</small></span><span class="tk"><b>${esc(x.t)}</b>${st.favs.includes(x.t)?' ★':''}<span>${esc(x.nome)}</span></span>${spark(x.hist)}<span class="num">R$ ${N(x.preco)}</span><span class="num y">${ud(x.r1)}</span><span class="num x">${ud(x.r21)}</span><span class="num x">${ud(x.m12)}</span><span class="nota"><span>${Math.round(p.nota)}</span><span class="bar"><i style="width:${p.nota}%"></i></span></span><span class="sit x" style="--c:var(${s[1]})">${s[0]}</span></button>${aberto===x.t?detalhe(x):''}</div>`}).join('')||'<p style="padding:28px 0">Nenhum ativo com esses filtros. Limpe a busca ou escolha “Todos”.</p>';
+ $('mais').hidden=tot<=30;$('mais').textContent=tudo?'Mostrar só os 30 primeiros':`Mostrar todos os ${tot}`;
+ $('trav').hidden=st.tipo!=='acao'||!D.travadas.length;$('trav').textContent=`Fora do ranking: ${D.travadas.join(', ')}. O preço quase não se move, o que costuma indicar oferta de compra da empresa (OPA), com pouco espaço para subir.`;
+ const g=$('gdet');if(g){const x=D.itens.find(i=>i.t===aberto);linhas(g,[{n:x.t,c:'var(--ac)',v:x.hist}],null,v=>N(v))}}
+function simula(){
+ const b=D.backtest[st.perfil],R=b.resumo,v=R.top30.total,ruim=['selic','ibov','todas'].filter(k=>v<R[k].total);
+ $('pdesc').innerHTML=`${PF[st.perfil][1]} <b>Na simulação desde ${b.inicio.slice(0,4)}: ${pc(v)}, contra ${pc(R.selic.total)} do Tesouro Selic.</b>`;
+ $('stit').textContent=ruim.includes('selic')?`No passado, o perfil ${st.perfil} perdeu para o Tesouro Selic`:ruim.length?`No passado, o perfil ${st.perfil} ganhou do Tesouro Selic, mas não de tudo`:`No passado, o perfil ${st.perfil} ganhou das três referências`;
+ $('sdesc').textContent=`Quanto R$ 100 viraram comprando as 30 ações de melhor nota e trocando a carteira a cada ${D.horizonte} pregões, com custo de ${N(D.custo*100,1)}% sobre cada troca. De ${dt(b.inicio)} a ${dt(b.datas.at(-1))}.`;
+ $('leg').innerHTML=Object.values(SR).map(([n,c])=>`<span style="--c:var(${c})">${n}</span>`).join('');
+ linhas($('gsim'),Object.entries(SR).map(([k,[n,c]])=>({n,c:`var(${c})`,v:b.curva[k]})),b.datas,x=>'R$ '+N(x,0));
+ $('tab').innerHTML=[['top10',['10 melhores notas']],...Object.entries(SR)].map(([k,[n]])=>`<tr><td>${n}</td><td><b>${pc(R[k].total)}</b></td><td>${pc(R[k].queda)}</td><td>${pc(R[k].melhor)}</td><td>${pc(R[k].pior)}</td></tr>`).join('');
+ $('sobs').textContent=(Math.abs(b.t)<2?'A diferença entre as 30 melhores e a média das ações é pequena demais para descartar sorte. ':'')+'O perfil Equilibrado foi escolhido depois de comparar estratégias nesse mesmo período, o que também favorece o resultado dele. A simulação usa os ativos negociados hoje, então deixa de fora empresas que quebraram ou saíram da bolsa, e isso melhora o resultado. O LFTS11 ficou sem cotação na fonte entre o fim de 2024 e o início de 2025, por isso o degrau na linha. Não inclui imposto de renda. Resultado passado não garante o futuro.'}
+const pinta=()=>{seg('perfil',Object.entries(PF).map(([k,v])=>[k,v[0]]));seg('tipo',Object.entries(D.tipos))};
+for(const id of['perfil','tipo'])$(id).onclick=e=>{const k=e.target.dataset.k;if(!k)return;st[id]=k;salva();aberto=null;tudo=false;pinta();$(id+'-'+k).focus();if(id==='tipo')setores();else simula();lista()};
+$('lista').onclick=e=>{if(e.target.id==='fv'){st.favs=st.favs.includes(aberto)?st.favs.filter(t=>t!==aberto):[...st.favs,aberto];salva();lista();$('fv')?.focus();return}
+ const b=e.target.closest('button[data-t]');if(b){aberto=aberto===b.dataset.t?null:b.dataset.t;lista();$('b-'+b.dataset.t).focus({preventScroll:true})}};
+$('mais').onclick=()=>{tudo=!tudo;lista()};
+for(const i of['busca','setor','sit','ord','fav'])$(i).addEventListener('input',()=>lista());
+for(const i of['cap','ris'])$(i).addEventListener('input',()=>{st[i]=$(i).value;salva();if(aberto)lista()});
+pinta();setores();lista();simula();
+}</script></body></html>
