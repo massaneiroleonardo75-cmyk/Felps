@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meridiano Partido</title>
+<style>:root{--f:#10313a;--f2:#184350;--f3:#23586a;--lin:#37707f;--tx:#eef5f2;--tx2:#a9c6c8;--ac:#ffb13b;--mal:#ff7a62;--bom:#8fdc9a;--cond:"Bahnschrift SemiCondensed","Bahnschrift","DIN Alternate","Roboto Condensed","Arial Narrow",system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#8fb9c0;color:var(--tx);font:15px/1.4 "Segoe UI",system-ui,sans-serif}
+button{font:inherit;color:inherit;background:var(--f3);border:0;border-radius:4px;padding:7px 12px;cursor:pointer}
+button:hover:not(:disabled){background:#2f7085}button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.ac{background:var(--ac);color:#2b1c00;font-weight:600}button.ac:hover:not(:disabled){background:#ffc468}
+button.mal{background:#8f3527}button.mal:hover:not(:disabled){background:#ab4333}
+h1,h2,h3{font-family:var(--cond);margin:0;line-height:1.1;font-weight:600}
+#mapa{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#mapa.arr{cursor:grabbing}#mapa.ordem{cursor:crosshair}
+#topo{position:fixed;left:0;right:0;top:0;background:var(--f);display:flex;align-items:center;gap:6px 20px;padding:7px 14px;flex-wrap:wrap;z-index:5}
+.rec{display:flex;gap:18px}.rec div{font-variant-numeric:tabular-nums;line-height:1.15}.rec small{display:block;color:var(--tx2);font-size:12px}.rec b{font:600 18px var(--cond)}.rec i{font-style:normal;font-size:12px;margin-left:5px;color:var(--bom)}.rec i.n{color:var(--mal)}
+#relogio{font:600 18px var(--cond);min-width:104px;font-variant-numeric:tabular-nums}
+.grupo{display:flex;gap:2px}.grupo button{border-radius:0;padding:7px 11px;min-width:38px}.grupo button:first-child{border-radius:4px 0 0 4px}.grupo button:last-child{border-radius:0 4px 4px 0}.grupo button.on{background:var(--ac);color:#2b1c00}
+.menu{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}.menu .pt{display:inline-block;background:var(--mal);color:#300;border-radius:9px;font-size:12px;padding:0 6px;margin-left:5px;font-weight:700}
+#lado{position:fixed;right:12px;top:68px;width:336px;max-height:calc(100% - 84px);overflow:auto;background:var(--f);border-radius:6px;padding:14px;z-index:4;scrollbar-width:thin;scrollbar-color:var(--lin) transparent}
+#lado h2{font-size:24px}#lado h3,.jan h3{font-size:16px;margin:16px 0 6px;color:var(--ac)}
+.sub{color:var(--tx2);font-size:13.5px}.cab{display:flex;justify-content:space-between;gap:8px;align-items:start}.cab button{padding:2px 9px;font-size:18px;background:none}
+.kv{display:grid;grid-template-columns:1fr auto;gap:3px 10px;margin:10px 0;font-size:14px}.kv span:nth-child(odd){color:var(--tx2)}#lado .kv span:nth-child(even){text-align:right}
+.item{display:grid;grid-template-columns:38px 1fr auto;gap:2px 9px;align-items:center;padding:7px 0;border-top:1px solid #ffffff17}.item svg{grid-row:span 2;width:36px;height:26px;fill:var(--tx)}.item.sv{grid-template-columns:1fr auto}.item small{color:var(--tx2);font-size:12.5px;grid-column:-3/-2}.item.sv small{grid-column:1/2}.item button{grid-row:1/3;grid-column:-2/-1;padding:6px 10px}.item b{font-weight:600}.item .mot{color:#ffc9a0}
+.barra{height:5px;background:#ffffff22;border-radius:3px;overflow:hidden;margin-top:4px}.barra i{display:block;height:100%;background:var(--ac)}.barra.v i{background:var(--bom)}
+.acoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.acoes button{flex:1 1 auto}
+.qt{display:flex;align-items:center;gap:5px}.qt button{grid-row:auto;padding:3px 9px}
+#feed{position:fixed;left:12px;bottom:12px;width:min(370px,calc(100% - 24px));display:flex;flex-direction:column;gap:4px;z-index:3;pointer-events:none}
+#feed button{pointer-events:auto;text-align:left;background:#10313ae8;padding:6px 10px;font-size:13.5px;border-radius:4px}#feed button.perigo{background:#7e2c20f2}#feed button.bom{background:#1f5c41f0}#feed time{color:#ffffffa8;margin-right:7px;font-variant-numeric:tabular-nums}
+#aviso{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:var(--ac);color:#2b1c00;padding:8px 16px;border-radius:4px;font-weight:600;z-index:9;max-width:80vw}
+#dica{position:fixed;left:12px;top:68px;width:290px;background:#eef5f2;color:#10313a;border-radius:6px;padding:12px 14px;z-index:3;font-size:14.5px}#dica h3{font-size:18px}#dica p{margin:5px 0 9px}#dica button{background:#cfe0df;padding:4px 10px}#dica button:hover{background:#b9d2d1}
+.veu{position:fixed;inset:0;background:#0b242bb0;display:grid;place-items:center;z-index:10;padding:16px}
+.jan{background:var(--f);border-radius:8px;padding:22px 24px;width:min(880px,100%);max-height:100%;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--lin) transparent}.jan h2{font-size:28px}.jan.p{width:min(470px,100%)}
+.tecs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:14px}.tec{background:var(--f2);border-radius:5px;padding:11px 12px;display:flex;flex-direction:column;gap:3px}.tec p{margin:0;font-size:13.5px;color:var(--tx2);flex:1}.tec.ok{background:#1f5c41}.tec button{margin-top:6px}
+table{border-collapse:collapse;width:100%;margin-top:12px}td,th{text-align:left;padding:8px 8px 8px 0;border-top:1px solid #ffffff1c;font-size:14px;vertical-align:middle}th{color:var(--tx2);font-weight:400;border:0}.cor{display:inline-block;width:13px;height:13px;border-radius:2px;margin-right:8px;vertical-align:-1px}.morto{opacity:.45}td .acoes{margin:0;justify-content:flex-end}td .acoes button{flex:none;padding:4px 9px;font-size:13px}.st1{color:var(--mal)}.st2{color:var(--bom)}
+#ini{background:none;place-items:center start;padding:4vw}#ini .jan{width:min(530px,100%);padding:30px}#ini h1{font-size:clamp(42px,6vw,66px);line-height:.92;letter-spacing:-.01em}#ini p{max-width:44ch}
+.nac{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 14px}.nac button{text-align:left;background:var(--f2)}.nac button.on,.dif button.on{background:var(--tx);color:#10313a}.dif{display:flex;gap:6px;margin:6px 0 16px}.dif button{flex:1;background:var(--f2)}
+label{font-size:14px;color:var(--tx2)}input[type=number]{font:inherit;background:var(--f2);color:var(--tx);border:1px solid var(--lin);border-radius:4px;padding:6px 8px;width:110px;margin:0 6px}
+kbd{font:600 13px var(--cond);background:var(--f3);border-radius:3px;padding:1px 7px}
+@media(max-width:1100px){.menu{margin-left:0}#dica{display:none}#lado{top:112px;max-height:calc(100% - 130px)}}
+@media(max-width:620px){.rec{gap:11px}.rec b{font-size:15px}.rec i{display:block;margin:0}#lado{left:0;right:0;width:auto;top:auto;bottom:0;max-height:44%;border-radius:8px 8px 0 0}#feed{display:none}.nac{grid-template-columns:1fr}}
+</style></head><body>
+<canvas id="mapa" aria-label="Mapa do mundo"></canvas>
+<header id="topo" hidden><div class="rec" id="rec"></div><div id="relogio"></div>
+<div class="grupo" id="vel"><button data-v="0" title="Espaço" aria-label="Pausar">❚❚</button><button data-v="1" title="Tecla 1">1×</button><button data-v="2" title="Tecla 2">2×</button><button data-v="5" title="Tecla 3">5×</button><button data-v="10" title="Tecla 4">10×</button></div>
+<nav class="menu" id="menu"><button data-a="pesquisa">Pesquisa</button><button data-a="diplomacia">Diplomacia<span id="nped"></span></button><button data-a="mercado">Mercado</button><button data-a="ajuda">Ajuda</button><button data-a="menu">Menu</button></nav></header>
+<aside id="lado" hidden></aside><div id="feed"></div><div id="dica" hidden></div><div id="aviso" role="status" hidden></div>
+<div class="veu" id="jan" hidden></div><div class="veu" id="ini"></div>
+<input type="file" id="arq" accept=".json" hidden>
+<script>'use strict';
+/* Meridiano Partido — motor do jogo (sem dependência de tela). Tempo em horas de jogo. */
+const LARG = 2000, ALT = 1240, COLS = 22, LINS = 15;
+const PAZ = 0, GUERRA = 1, ALIANCA = 2;
+
+const NACOES = [
+  { nome: 'Liga Tarvena', curto: 'Tarvena', cor: '#c4523f', perfil: 1.25 },
+  { nome: 'República de Calmera', curto: 'Calmera', cor: '#3c78ad', perfil: 0.8 },
+  { nome: 'Consórcio Ibrant', curto: 'Ibrant', cor: '#759a45', perfil: 0.95 },
+  { nome: 'Coroa de Sarreth', curto: 'Sarreth', cor: '#d6a03a', perfil: 1.1 },
+  { nome: 'Diretório de Nhoval', curto: 'Nhoval', cor: '#87589c', perfil: 1.3 },
+  { nome: 'Federação Quelim', curto: 'Quelim', cor: '#5b7377', perfil: 0.85 },
+];
+
+const REC = { din: 'Dinheiro', sup: 'Materiais', comb: 'Combustível', efe: 'Efetivo' };
+
+// atk: contra s=leve, h=blindado, a=aéreo, m=naval
+const UN = {
+  inf: { nome: 'Infantaria', k: 'terra', cls: 's', hp: 20, atk: { s: 4, h: 2, a: .5, m: 1 }, def: 1.5, vel: 10, custo: { din: 300, sup: 100, comb: 0, efe: 150 }, h: 6, man: { din: 1.2, comb: 0 }, desc: 'Barata e firme na defesa.' },
+  arm: { nome: 'Blindado', k: 'terra', cls: 'h', hp: 40, atk: { s: 7, h: 6, a: .5, m: 1 }, def: 1, vel: 15, custo: { din: 700, sup: 350, comb: 150, efe: 100 }, h: 12, man: { din: 2.4, comb: .8 }, pred: ['ind', 1], desc: 'Rápido, rompe linhas.' },
+  art: { nome: 'Artilharia', k: 'terra', cls: 's', hp: 16, atk: { s: 6, h: 4, a: 0, m: 4 }, def: .5, vel: 9, custo: { din: 600, sup: 300, comb: 50, efe: 80 }, h: 10, man: { din: 2, comb: .2 }, alc: 1, desc: 'Parada, bombardeia a província vizinha.' },
+  aa: { nome: 'Antiaérea', k: 'terra', cls: 's', hp: 18, atk: { s: 2, h: 1, a: 10, m: 0 }, def: 1, vel: 11, custo: { din: 450, sup: 220, comb: 20, efe: 80 }, h: 8, man: { din: 1.6, comb: .2 }, desc: 'Abate aviões e intercepta mísseis.' },
+  air: { nome: 'Caça-bombardeiro', k: 'ar', cls: 'a', hp: 24, atk: { s: 9, h: 10, a: 5, m: 10 }, def: 1, vel: 90, raio: 360, custo: { din: 1100, sup: 450, comb: 350, efe: 60 }, h: 16, man: { din: 3.5, comb: 1.2 }, pred: ['aer', 1], tec: 'aviacao', desc: 'Ataca dentro do raio e volta à base.' },
+  nav: { nome: 'Fragata', k: 'mar', cls: 'm', hp: 60, atk: { s: 5, h: 4, a: 4, m: 8 }, def: 1, vel: 22, custo: { din: 1200, sup: 600, comb: 300, efe: 120 }, h: 18, man: { din: 3.5, comb: 1.2 }, pred: ['por', 1], tec: 'marinha', alc: 1, desc: 'Domina o mar e bombardeia a costa.' },
+  mis: { nome: 'Míssil', k: 'missil', cls: 'a', hp: 10, atk: { s: 55, h: 45, a: 0, m: 45 }, def: 1, vel: 190, raio: 560, custo: { din: 900, sup: 500, comb: 400, efe: 20 }, h: 14, man: { din: 1, comb: 0 }, pred: ['aer', 1], tec: 'misseis', desc: 'Uso único. Antiaérea pode interceptar.' },
+};
+
+const ED = {
+  ind: { nome: 'Indústria', max: 3, custo: { din: 900, sup: 500 }, h: 20, desc: '+35% de produção e tropas 15% mais rápidas por nível' },
+  def: { nome: 'Fortificação', max: 3, custo: { din: 500, sup: 400 }, h: 14, desc: '−18% de dano recebido na defesa por nível' },
+  aer: { nome: 'Base aérea', max: 1, custo: { din: 1000, sup: 500 }, h: 18, desc: 'Permite aviões e mísseis' },
+  por: { nome: 'Porto', max: 1, custo: { din: 800, sup: 400 }, h: 16, desc: 'Permite fragatas e leva suprimento pelo mar', costa: true },
+};
+
+const TEC = {
+  inf1: { nome: 'Infantaria mecanizada', un: 'inf', custo: 1200, h: 30, desc: 'Infantaria +20% ataque, +15% resistência' },
+  inf2: { nome: 'Equipamento de visão noturna', un: 'inf', req: ['inf1'], custo: 2600, h: 60, desc: 'Infantaria: mais um nível' },
+  arm1: { nome: 'Blindagem composta', un: 'arm', custo: 1600, h: 36, desc: 'Blindados +20% ataque, +15% resistência' },
+  arm2: { nome: 'Proteção ativa', un: 'arm', req: ['arm1'], custo: 3200, h: 66, desc: 'Blindados: mais um nível' },
+  art1: { nome: 'Munição guiada', un: 'art', custo: 1500, h: 34, desc: 'Artilharia +20% ataque, +15% resistência' },
+  aa1: { nome: 'Radar de varredura', un: 'aa', custo: 1300, h: 30, desc: 'Antiaérea +20% ataque, intercepta mais' },
+  aviacao: { nome: 'Força aérea', custo: 1600, h: 32, desc: 'Libera caças-bombardeiros' },
+  air1: { nome: 'Aviônica furtiva', un: 'air', req: ['aviacao'], custo: 3000, h: 60, desc: 'Aviões +20% ataque, +15% resistência' },
+  marinha: { nome: 'Estaleiros militares', custo: 1500, h: 30, desc: 'Libera fragatas' },
+  nav1: { nome: 'Sonar integrado', un: 'nav', req: ['marinha'], custo: 2800, h: 56, desc: 'Fragatas +20% ataque, +15% resistência' },
+  misseis: { nome: 'Programa de mísseis', req: ['aviacao', 'art1'], custo: 3400, h: 70, desc: 'Libera mísseis de longo alcance' },
+  logist: { nome: 'Logística ferroviária', custo: 1400, h: 30, desc: 'Tropas terrestres 25% mais rápidas' },
+  econ1: { nome: 'Economia de guerra', custo: 1500, h: 34, desc: '+15% em toda a produção' },
+  econ2: { nome: 'Automação industrial', req: ['econ1'], custo: 3200, h: 66, desc: '+15% em toda a produção' },
+  intel: { nome: 'Satélites de reconhecimento', custo: 1800, h: 40, desc: 'Visão alcança uma província a mais' },
+};
+const TERR = {
+  plano: { nome: 'Planície', def: 1, vel: 1 }, mata: { nome: 'Floresta', def: 1.15, vel: .8 },
+  morro: { nome: 'Montanha', def: 1.35, vel: .65 }, urb: { nome: 'Cidade', def: 1.25, vel: 1 }, mar: { nome: 'Mar', def: 1, vel: 1 },
+};
+const DIFIC = { facil: { nome: 'Recruta', prod: .75, agr: .6 }, normal: { nome: 'Comandante', prod: 1, agr: 1 }, dificil: { nome: 'Marechal', prod: 1.3, agr: 1.4 } };
+const META = .5; // fração da influência mundial para vencer
+
+/* ---------- aleatório ---------- */
+function sorteio(semente) {
+  let a = semente >>> 0;
+  const f = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  f.estado = () => a; f.por = v => { a = v; };
+  return f;
+}
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+/* ---------- mundo ---------- */
+function ruido(r) {
+  const g = Array.from({ length: 1024 }, () => r());
+  const v = (x, y) => g[((x * 73 + y * 179) % 1024 + 1024) % 1024];
+  const s = t => t * t * (3 - 2 * t);
+  const n = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = s(x - i), w = s(y - j); return (v(i, j) * (1 - u) + v(i + 1, j) * u) * (1 - w) + (v(i, j + 1) * (1 - u) + v(i + 1, j + 1) * u) * w; };
+  return (x, y) => n(x, y) * .6 + n(x * 2.1 + 9, y * 2.1 + 4) * .28 + n(x * 4.3 + 3, y * 4.3 + 7) * .12;
+}
+function voronoi(r) {
+  const cs = [], dx = LARG / COLS, dy = ALT / LINS;
+  for (let j = 0; j < LINS; j++) for (let i = 0; i < COLS; i++)
+    cs.push({ id: cs.length, i, j, x: (i + .5 + (j % 2 ? .22 : -.22) + (r() - .5) * .55) * dx, y: (j + .5 + (r() - .5) * .6) * dy, viz: [], arestas: [] });
+  for (const c of cs) {
+    let pol = [[0, 0, -1], [LARG, 0, -1], [LARG, ALT, -1], [0, ALT, -1]]; // [x, y, vizinho da aresta que sai do vértice]
+    for (const o of cs) {
+      if (o === c || Math.abs(o.i - c.i) > 3 || Math.abs(o.j - c.j) > 3) continue;
+      const mx = (c.x + o.x) / 2, my = (c.y + o.y) / 2, nx = o.x - c.x, ny = o.y - c.y;
+      const lado = p => (p[0] - mx) * nx + (p[1] - my) * ny, novo = [];
+      for (let k = 0; k < pol.length; k++) {
+        const a = pol[k], b = pol[(k + 1) % pol.length], la = lado(a), lb = lado(b);
+        if (la <= 0) novo.push(a);
+        if ((la <= 0) !== (lb <= 0)) { const t = la / (la - lb); novo.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, la <= 0 ? o.id : a[2]]); }
+      }
+      pol = novo;
+    }
+    for (let k = 0; k < pol.length; k++) {
+      const a = pol[k], b = pol[(k + 1) % pol.length];
+      c.arestas.push({ a: [a[0], a[1]], b: [b[0], b[1]], v: a[2] });
+      if (a[2] >= 0 && Math.hypot(a[0] - b[0], a[1] - b[1]) > 9) c.viz.push(a[2]);
+    }
+  }
+  for (const c of cs) c.viz = c.viz.filter(v => cs[v].viz.includes(c.id));
+  return cs;
+}
+// bordas irregulares, idênticas dos dois lados
+function aspera(a, b, chave) {
+  const inv = a[0] > b[0] || (a[0] === b[0] && a[1] > b[1]); if (inv) [a, b] = [b, a];
+  const r = sorteio(chave), pts = [a];
+  const sub = (p, q, n) => {
+    const d = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (!n || d < 7) { pts.push(q); return; }
+    const k = (r() - .5) * .34, m = [(p[0] + q[0]) / 2 - (q[1] - p[1]) * k, (p[1] + q[1]) / 2 + (q[0] - p[0]) * k];
+    sub(p, m, n - 1); sub(m, q, n - 1);
+  };
+  sub(a, b, 4);
+  return inv ? pts.reverse() : pts;
+}
+function componentes(cs, filtro) {
+  const visto = new Set(), out = [];
+  for (const c of cs) if (filtro(c) && !visto.has(c.id)) {
+    const g = [c.id]; visto.add(c.id);
+    for (let i = 0; i < g.length; i++) for (const v of cs[g[i]].viz) if (!visto.has(v) && filtro(cs[v])) { visto.add(v); g.push(v); }
+    out.push(g);
+  }
+  return out;
+}
+const SIL_A = ['Var', 'Cal', 'Tor', 'Nes', 'Bri', 'Ol', 'Mar', 'Sel', 'Dra', 'Pel', 'Or', 'Lun', 'Gar', 'Tes', 'Cor', 'Al', 'Ven', 'Rus', 'Fel', 'Zan', 'Ith', 'Mon', 'Qua', 'Es'];
+const SIL_B = ['ta', 'ri', 'me', 'do', 'la', 'ne', 'vi', 'so', 'ga', 'lu', 'be', 'ro'];
+const SIL_C = ['ra', 'na', 'lis', 'dor', 'ven', 'mo', 'nia', 'th', 'res', 'go', 'val', 'ma', 'tis', 'ques'];
+
+function geraMundo(semente) {
+  let melhor = null;
+  for (let t = 0; t < 40; t++) {
+    const r = sorteio(semente * 1009 + t * 7919), cs = voronoi(r), ru = ruido(r), nN = NACOES.length;
+    for (const c of cs) {
+      const bx = Math.min(c.x, LARG - c.x) / LARG, by = Math.min(c.y, ALT - c.y) / ALT;
+      c.alt = ru(c.x / 430, c.y / 430) + Math.min(0, (Math.min(bx * 1.3, by) - .11) * 3.2);
+      c.agua = true;
+    }
+    [...cs].sort((a, b) => b.alt - a.alt).slice(0, 128).forEach(c => { if (c.i && c.j && c.i < COLS - 1 && c.j < LINS - 1) c.agua = false; });
+    const mar = componentes(cs, c => c.agua).sort((a, b) => b.length - a.length);
+    for (const g of mar.slice(1)) for (const i of g) cs[i].agua = false; // sem lagos fechados
+    const terra = cs.filter(c => !c.agua), comps = componentes(cs, c => !c.agua).filter(g => g.length >= 9);
+    const cand = comps.flat().map(i => cs[i]); if (cand.length < 60) continue;
+    const caps = [cand[Math.floor(r() * cand.length)]];
+    while (caps.length < nN) caps.push(cand.reduce((m, c) => { const d = Math.min(...caps.map(k => dist(k, c))); return d > m[0] ? [d, c] : m; }, [-1])[1]);
+    const dono = {}, tam = caps.map(() => 1); caps.forEach((c, n) => { dono[c.id] = n; });
+    for (const ativos = new Set(caps.keys()); ativos.size;) {
+      const n = [...ativos].reduce((m, k) => tam[k] < tam[m] ? k : m);
+      let alvo = null, md = 1e9;
+      for (const c of terra) if (dono[c.id] === n) for (const v of c.viz) if (!cs[v].agua && dono[v] === undefined) { const d = dist(cs[v], caps[n]); if (d < md) { md = d; alvo = v; } }
+      if (alvo === null) ativos.delete(n); else { dono[alvo] = n; tam[n]++; }
+    }
+    for (const c of terra) if (dono[c.id] === undefined) {
+      const n = caps.map((k, q) => [dist(k, c) + tam[q] * 25, q]).sort((a, b) => a[0] - b[0])[0][1]; dono[c.id] = n; tam[n]++;
+    }
+    const nota = Math.max(...tam) - Math.min(...tam);
+    if (!melhor || nota < melhor.nota) melhor = { nota, cs, dono, caps, r, ru, tam };
+    if (nota <= 5) break;
+  }
+  const { cs, dono, caps, r, ru } = melhor, nomes = new Set();
+  const nome = () => { for (;;) { const s = SIL_A[Math.floor(r() * SIL_A.length)] + (r() < .55 ? SIL_B[Math.floor(r() * SIL_B.length)] : 'a') + SIL_C[Math.floor(r() * SIL_C.length)]; if (!nomes.has(s)) { nomes.add(s); return s; } } };
+  for (const c of cs) {
+    c.costa = !c.agua && c.viz.some(v => cs[v].agua);
+    const q = ru(c.x / 170 + 40, c.y / 170 + 40);
+    c.ter = c.agua ? 'mar' : q > .6 ? 'morro' : q < .43 ? 'mata' : 'plano';
+    c.val = 1; c.nome = c.agua ? 'Mar aberto' : nome(); c.dono0 = c.agua ? -1 : dono[c.id];
+    c.esp = ['din', 'sup', 'comb', 'efe'][Math.floor(r() * 4)];
+    c.contorno = []; for (const e of c.arestas) { e.pts = aspera(e.a, e.b, Math.min(c.id, e.v) * 1000 + Math.max(c.id, e.v) + semente); c.contorno.push(...e.pts.slice(0, -1)); }
+  }
+  caps.forEach((cap, n) => {
+    cap.val = 10; cap.ter = 'urb'; cap.esp = 'din';
+    const meus = cs.filter(c => c.dono0 === n && c !== cap), cid = [cap], esp = ['sup', 'comb', 'efe'];
+    for (const e of esp) {
+      const livres = meus.filter(c => c.val === 1); if (!livres.length) break;
+      const m = livres.reduce((a, c) => { const d = Math.min(...cid.map(k => dist(k, c))) * (.75 + r() * .25) + (c.costa ? 25 : 0); return d > a[0] ? [d, c] : a; }, [-1])[1];
+      m.val = 5; m.ter = 'urb'; m.esp = e; cid.push(m);
+    }
+  });
+  return { semente, cs, caps: caps.map(c => c.id) };
+}
+
+/* ---------- estado ---------- */
+let M = null, S = null, R = null;
+let aoJuntar = null; // a tela registra aqui para a seleção acompanhar fusões
+const fx = []; // efeitos visuais, consumidos pela tela
+const nivel = (o, t) => Object.keys(TEC).filter(k => TEC[k].un === t && S.n[o].tec[k]).length;
+const rel = (a, b) => a === b ? ALIANCA : S.st[a][b];
+const emGuerra = (a, b) => a !== b && a >= 0 && b >= 0 && S.st[a][b] === GUERRA;
+const amigo = (a, b) => a === b || (a >= 0 && b >= 0 && S.st[a][b] === ALIANCA);
+const prov = id => S.p[id];
+const doDono = o => Object.values(S.p).filter(p => p.o === o);
+const NP = (o) => NACOES[o].curto;
+
+function novoJogo({ semente, eu, dif }) {
+  M = geraMundo(semente); R = sorteio(semente + 77);
+  const N = NACOES.length;
+  S = {
+    v: 1, semente, eu, dif, t: 6, rnd: 0, prox: 1, fim: null, log: [], a: [],
+    n: NACOES.map((_, i) => ({ rec: { din: 3000, sup: 1600, comb: 900, efe: 1500 }, tec: {}, pesq: null, cap: M.caps[i], vivo: true, ren: {}, perdas: 0, mortes: 0 })),
+    st: Array.from({ length: N }, () => Array(N).fill(PAZ)), rel: Array.from({ length: N }, () => Array(N).fill(0)),
+    desde: Array.from({ length: N }, () => Array(N).fill(0)), p: {}, ped: [],
+  };
+  for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) S.rel[i][j] = S.rel[j][i] = Math.round(R() * 60 - 35);
+  for (const c of M.cs) if (!c.agua) S.p[c.id] = { id: c.id, o: c.dono0, mor: 80, gar: garMax(c), ed: { ind: c.val >= 5 ? 1 : 0, def: 0, aer: c.val === 10 ? 1 : 0, por: 0 }, fila: [], obra: null, sup: true };
+  for (let n = 0; n < N; n++) {
+    for (const g of componentes(M.cs, c => c.dono0 === n)) { // um porto por pedaço de território
+      const c = g.map(i => M.cs[i]).filter(c => c.costa).sort((a, b) => b.val - a.val)[0]; if (c) S.p[c.id].ed.por = 1;
+    }
+    const meus = M.cs.filter(c => c.dono0 === n).sort((a, b) => b.val - a.val);
+    cria(n, 'terra', meus[0].id, { inf: 4, arm: 2, art: 1, aa: 1 });
+    for (const c of meus.slice(1, 4)) cria(n, 'terra', c.id, { inf: 3, arm: 1 });
+  }
+  suprimento(); renda(); visao();
+  registra('Você assumiu o comando. Ninguém está em guerra, por ora.', S.n[eu].cap, 'info');
+  return S;
+}
+const garMax = c => c.val === 10 ? 200 : c.val === 5 ? 110 : 40;
+function salvar() { S.rnd = R.estado(); return JSON.stringify(S); }
+function carregar(txt) {
+  const d = JSON.parse(txt); if (!d || d.v !== 1 || !d.p || !Array.isArray(d.a)) throw new Error('Arquivo de jogo inválido');
+  M = geraMundo(d.semente); S = d; R = sorteio(0); R.por(d.rnd); fx.length = 0; visao(); return S;
+}
+function registra(txt, c, tipo = 'info') { S.log.push({ t: S.t, txt, c, tipo }); if (S.log.length > 120) S.log.shift(); }
+
+/* ---------- exércitos ---------- */
+function cria(o, k, c, comp) {
+  const u = {}; for (const t in comp) if (comp[t] > 0) u[t] = { n: comp[t], hp: comp[t] * UN[t].hp };
+  const e = { id: S.prox++, o, k, u, c, path: [], pr: 0, de: c, eng: false }; S.a.push(e); return e;
+}
+const qtd = e => Object.values(e.u).reduce((s, x) => s + x.n, 0);
+const vida = e => Object.values(e.u).reduce((s, x) => s + x.hp, 0);
+const vidaMax = e => Object.entries(e.u).reduce((s, [t, x]) => s + x.n * UN[t].hp, 0);
+const naCelula = c => S.a.filter(e => e.c === c && !e.voo);
+const acha = id => S.a.find(e => e.id === id);
+function poder(e, defende) {
+  let a = 0, h = 0;
+  for (const t in e.u) { const x = e.u[t], d = UN[t], l = nivel(e.o, t); a += x.hp / d.hp * (d.atk.s + d.atk.h + (d.k === 'mar' ? d.atk.m : 0)) / 2 * (1 + .2 * l) * (defende ? d.def : 1); h += x.hp * (1 + .15 * l); }
+  return Math.sqrt(a * h);
+}
+function poderDefesa(c) {
+  const q = M.cs[c]; let s = 0;
+  for (const e of naCelula(c)) if (e.k === q.ter || e.k === 'terra' || e.k === 'mar') s += poder(e, true);
+  if (q.agua) return s;
+  return (s + S.p[c].gar * .5) * TERR[q.ter].def * (1 + .18 * S.p[c].ed.def);
+}
+const poderNacao = o => S.a.filter(e => e.o === o).reduce((s, e) => s + poder(e), 0);
+function junta(e) {
+  if (e.path.length || e.voo || e.eng || e.gua) return;
+  for (const o of [...S.a]) if (o !== e && o.o === e.o && o.k === e.k && o.c === e.c && !o.path.length && !o.voo && !o.sep && !e.sep && !o.gua) {
+    for (const t in o.u) { const x = e.u[t] || (e.u[t] = { n: 0, hp: 0 }); x.n += o.u[t].n; x.hp += o.u[t].hp; }
+    S.a.splice(S.a.indexOf(o), 1); if (aoJuntar) aoJuntar(o.id, e.id);
+  }
+}
+function unir(e) { for (const o of S.a) if (o.c === e.c && o.o === e.o && o.k === e.k) { o.sep = false; if (!o.path.length) o.gua = false; } junta(e); }
+function dividir(e, comp) {
+  const sai = {}; let tot = 0;
+  for (const t in comp) { const k = Math.min(comp[t] | 0, e.u[t] ? e.u[t].n : 0); if (k > 0) { sai[t] = k; tot += k; } }
+  if (!tot || tot >= qtd(e) || e.voo || e.path.length) return null;
+  const n = cria(e.o, e.k, e.c, sai); n.de = e.de; n.eng = e.eng;
+  for (const t in sai) { const x = e.u[t], f = sai[t] / x.n; n.u[t].hp = x.hp * f; x.hp *= 1 - f; x.n -= sai[t]; if (!x.n) delete e.u[t]; }
+  n.sep = e.sep = true; return n;
+}
+function velocidade(e, para) {
+  const q = M.cs[para], n = S.n[e.o]; let v = Infinity;
+  for (const t in e.u) v = Math.min(v, UN[t].vel * (n.rec.comb <= 0 && UN[t].man.comb > .5 ? .5 : 1));
+  if (e.k === 'terra') { if (q.agua || M.cs[e.c].agua) v = 14; else v *= TERR[q.ter].vel * (n.tec.logist ? 1.25 : 1); }
+  return v;
+}
+// caminho mais rápido; territórios em paz são bloqueados
+function rotas(e, origem) {
+  const d = new Float64Array(M.cs.length).fill(Infinity), ant = new Int32Array(M.cs.length).fill(-1), feito = new Uint8Array(M.cs.length), fila = [origem];
+  d[origem] = 0;
+  while (fila.length) {
+    let b = 0; for (let i = 1; i < fila.length; i++) if (d[fila[i]] < d[fila[b]]) b = i;
+    const c = fila[b]; fila[b] = fila[fila.length - 1]; fila.pop(); if (feito[c]) continue; feito[c] = 1;
+    for (const v of M.cs[c].viz) {
+      const q = M.cs[v]; if (feito[v]) continue;
+      if (e.k === 'mar' ? !q.agua : (!q.agua && !amigo(e.o, S.p[v].o) && !emGuerra(e.o, S.p[v].o))) continue;
+      let k = dist(M.cs[c], q) / (e.k === 'terra' ? (q.agua || M.cs[c].agua ? 14 : 11 * TERR[q.ter].vel) : 22);
+      if (e.k === 'terra') { if (q.agua !== M.cs[c].agua) k += 5; if (!q.agua && !amigo(e.o, S.p[v].o)) k += 5; }
+      if (d[c] + k < d[v]) { d[v] = d[c] + k; ant[v] = c; fila.push(v); }
+    }
+  }
+  return { d, ate(x) { if (d[x] === Infinity) return null; const p = []; while (x !== origem) { p.unshift(x); x = ant[x]; } return p; } };
+}
+function mover(e, destino) {
+  if (e.k === 'ar' || e.k === 'missil') return voar(e, destino);
+  const q = M.cs[destino];
+  if (e.k === 'mar' && !q.agua) return { erro: 'Navios só navegam no mar. Pare ao lado da costa para bombardear.' };
+  if (!q.agua && !amigo(e.o, S.p[destino].o) && !emGuerra(e.o, S.p[destino].o)) return { guerra: S.p[destino].o };
+  if (destino === e.c) { if (e.path.length) { e.path = []; e.pr = 0; } return { ok: true }; }
+  const p = rotas(e, e.c).ate(destino); if (!p) return { erro: 'Não há caminho até lá.' };
+  if (e.path[0] !== p[0]) e.pr = 0;
+  e.path = p; e.sep = false; e.gua = false; return { ok: true };
+}
+const posExe = e => { if (e.voo) return e.voo; const a = M.cs[e.c]; if (!e.path.length || !e.pr) return a; const b = M.cs[e.path[0]]; return { x: a.x + (b.x - a.x) * e.pr, y: a.y + (b.y - a.y) * e.pr }; };
+function voar(e, destino) {
+  const q = M.cs[destino], t = e.k === 'ar' ? 'air' : 'mis';
+  if (e.voo) return { erro: 'Já está em voo.' };
+  if (destino === e.c) return { ok: true };
+  if (dist(M.cs[e.c], q) > UN[t].raio) return { erro: 'Alvo fora do raio de ação.' };
+  if (S.n[e.o].rec.comb <= 0) return { erro: 'Sem combustível para decolar.' };
+  const meu = !q.agua && S.p[destino].o === e.o;
+  if (meu && !naCelula(destino).some(x => emGuerra(x.o, e.o))) {
+    if (!S.p[destino].ed.aer) return { erro: 'Essa província não tem base aérea.' };
+    e.mis = { t: destino, fase: 'muda' };
+  } else {
+    if (!q.agua && !meu && !emGuerra(e.o, S.p[destino].o) && !naCelula(destino).some(x => emGuerra(x.o, e.o))) return amigo(e.o, S.p[destino].o) ? { erro: 'Território aliado, sem alvo inimigo.' } : { guerra: S.p[destino].o };
+    if (q.agua && !naCelula(destino).some(x => emGuerra(x.o, e.o))) return { erro: 'Nenhum alvo inimigo nesse ponto do mar.' };
+    e.mis = { t: destino, fase: 'ida', base: e.c };
+  }
+  e.sep = false; e.voo = { x: M.cs[e.c].x, y: M.cs[e.c].y }; return { ok: true };
+}
+function baseProxima(e, pos) {
+  const b = doDono(e.o).filter(p => p.ed.aer).sort((a, b) => dist(M.cs[a.id], pos) - dist(M.cs[b.id], pos))[0]; return b ? b.id : -1;
+}
+function remove(e) { const i = S.a.indexOf(e); if (i >= 0) S.a.splice(i, 1); }
+
+/* ---------- combate ---------- */
+function soma(ds, e, mult) { // dano por classe
+  const n = qtd(e), ef = n <= 10 ? 1 : (10 + (n - 10) * .5) / n;
+  for (const t in e.u) { const d = UN[t], f = e.u[t].hp / d.hp * (1 + .2 * nivel(e.o, t)) * ef * mult(t); for (const k in d.atk) ds[k] += d.atk[k] * f; }
+}
+function aplica(ds, alvos, gar, escala, autor) { // gar: província cuja guarnição também é alvo
+  const tot = alvos.reduce((s, e) => s + vida(e), 0) + (gar ? gar.gar : 0); if (tot <= 0) return 0;
+  let feito = 0; const G = gar ? gar.gar : 0;
+  for (const e of alvos) for (const t in e.u) {
+    const x = e.u[t], d = UN[t], antes = x.n, k = Math.min(x.hp, ds[d.cls] * escala * x.hp / tot / (1 + .15 * nivel(e.o, t)));
+    x.hp -= k; feito += k; x.n = Math.ceil(x.hp / d.hp - 1e-6); if (x.hp < .5) x.n = 0;
+    if (antes > x.n) { S.n[e.o].perdas += antes - x.n; if (autor >= 0) S.n[autor].mortes += antes - x.n; }
+    if (!x.n) delete e.u[t];
+  }
+  if (gar) { const k = Math.min(G, ds.s * escala * G / tot); gar.gar = gar.gar - k < .5 ? 0 : gar.gar - k; feito += k; }
+  for (const e of alvos) if (!Object.keys(e.u).length) remove(e);
+  return feito;
+}
+const zero = () => ({ s: 0, h: 0, a: 0, m: 0 });
+const penal = o => S.n[o].rec.din <= 0 ? .75 : 1;
+const abast = e => M.cs[e.c].agua || !S.p[e.c] ? true : amigo(e.o, S.p[e.c].o) ? S.p[e.c].sup : e.corte !== true;
+function batalhas() {
+  const porC = new Map();
+  for (const e of S.a) { e.eng = false; if (!e.voo && e.k !== 'missil' && !(e.path.length && e.pr > .3)) { const l = porC.get(e.c); l ? l.push(e) : porC.set(e.c, [e]); } }
+  S.bat = [];
+  for (const [c, l] of porC) {
+    const q = M.cs[c], p = q.agua ? null : S.p[c], donos = [...new Set(l.map(e => e.o))];
+    const def = p ? p.o : l[0].o;
+    const atac = donos.filter(o => emGuerra(o, def) || donos.some(k => emGuerra(o, k)));
+    if (!atac.some(o => emGuerra(o, def))) { if (!atac.length) continue; }
+    const danos = [];
+    for (const o of new Set([...atac, ...(p ? [def] : [])])) {
+      const ds = zero(), local = p && amigo(o, def);
+      for (const e of l) if (e.o === o) {
+        const emb = q.agua && e.k === 'terra' ? .2 : 1, desemb = !q.agua && M.cs[e.de].agua && !local ? .65 : 1;
+        soma(ds, e, t => (local ? UN[t].def : 1) * emb * desemb * (abast(e) ? 1 : .5) * penal(o));
+      }
+      if (o === def && p) { ds.s += p.gar / 20 * 4; ds.h += p.gar / 20 * 2.4; }
+      const alvos = l.filter(e => emGuerra(o, e.o)), g = p && emGuerra(o, def) && p.gar > 0 ? p : null;
+      if (!alvos.length && !g) continue;
+      const cob = p && !local ? 1 / (TERR[q.ter].def * (1 + .18 * p.ed.def)) : 1;
+      danos.push([ds, alvos, g, .27 * cob, o]);
+    }
+    if (!danos.length) continue;
+    for (const d of danos) { for (const e of d[1]) e.eng = true; for (const e of l) if (e.o === d[4]) e.eng = true; }
+    for (const d of danos) aplica(...d);
+    S.bat.push(c); fx.push({ tipo: 'luta', c, t: 0 });
+    if (p && def === S.eu && !p.avis) { p.avis = true; registra(`${q.nome} está sob ataque de ${donos.filter(o => emGuerra(o, def)).map(NP).join(', ') || 'inimigos'}!`, c, 'perigo'); }
+  }
+  for (const id in S.p) if (S.p[id].avis && !S.bat.includes(+id)) S.p[id].avis = false;
+}
+function bombardeios() {
+  for (const e of [...S.a]) {
+    if (e.eng || e.path.length || e.voo || !S.a.includes(e)) continue;
+    const ts = Object.keys(e.u).filter(t => UN[t].alc); if (!ts.length || (M.cs[e.c].agua && e.k === 'terra')) continue;
+    let alvo = -1, mv = 0;
+    for (const v of M.cs[e.c].viz) {
+      let s = naCelula(v).filter(x => emGuerra(x.o, e.o)).reduce((a, x) => a + vida(x), 0); if (!M.cs[v].agua && emGuerra(S.p[v].o, e.o)) s += S.p[v].gar * .5;
+      if (s > mv) { mv = s; alvo = v; }
+    }
+    if (alvo < 0) continue;
+    const ds = zero(); for (const t of ts) for (const k in ds) ds[k] += UN[t].atk[k] * e.u[t].hp / UN[t].hp * (1 + .2 * nivel(e.o, t));
+    const p = S.p[alvo], cob = p ? 1 / (1 + .18 * p.ed.def) : 1;
+    aplica(ds, naCelula(alvo).filter(x => emGuerra(x.o, e.o)), p && emGuerra(p.o, e.o) ? p : null, .16 * cob * (abast(e) ? 1 : .5), e.o);
+    fx.push({ tipo: 'tiro', de: e.c, c: alvo, t: 0 });
+  }
+}
+function impacto(e) {
+  const c = e.mis.t, alvos = naCelula(c).filter(x => emGuerra(x.o, e.o)), p = S.p[c], g = p && emGuerra(p.o, e.o) ? p : null;
+  const aaN = alvos.reduce((s, x) => s + (x.u.aa ? x.u.aa.n * (1 + .5 * nivel(x.o, 'aa')) : 0), 0);
+  if (e.k === 'missil') {
+    const n = e.u.mis.n; let passou = 0; for (let i = 0; i < n; i++) if (R() > Math.min(.75, aaN * .2)) passou++;
+    fx.push({ tipo: 'boom', c, t: 0, g: 1 }); remove(e);
+    if (passou) { const ds = zero(); for (const k in ds) ds[k] = UN.mis.atk[k] * passou; aplica(ds, alvos, g, 1, e.o); if (g) { g.mor = Math.max(5, g.mor - 12 * passou); for (const b of ['def', 'ind']) if (g.ed[b] && R() < .4) g.ed[b]--; } }
+    if (e.o === S.eu || (g && g.o === S.eu)) registra(passou ? `${passou} de ${n} míssil(eis) atingiram ${M.cs[c].nome}.` : `Míssil interceptado sobre ${M.cs[c].nome}.`, c, g && g.o === S.eu ? 'perigo' : 'info');
+    return;
+  }
+  const volta = zero(); for (const x of alvos) soma(volta, x, () => 1);
+  const ds = zero(); soma(ds, e, () => penal(e.o));
+  aplica(ds, alvos, g, 1.1 / (p ? 1 + .1 * p.ed.def : 1), e.o); fx.push({ tipo: 'boom', c, t: 0, g: .6 });
+  aplica({ s: 0, h: 0, a: volta.a, m: 0 }, [e], null, .5, g ? g.o : alvos[0] ? alvos[0].o : -1);
+  if (S.a.includes(e)) e.mis.fase = 'volta'; else if (e.o === S.eu) registra(`Esquadrilha perdida sobre ${M.cs[c].nome}.`, c, 'perigo');
+}
+
+/* ---------- conquista e política ---------- */
+function conquista(e) {
+  const p = S.p[e.c], ant = p.o; if (ant === e.o) return;
+  // território de aliado recuperado volta ao aliado apenas se ele ainda estiver vivo e for o dono original
+  const orig = M.cs[e.c].dono0, novo = orig !== e.o && amigo(orig, e.o) && S.n[orig].vivo ? orig : e.o;
+  p.o = novo; p.mor = orig === novo ? 60 : 30; p.fila = []; p.obra = null; p.gar = garMax(M.cs[e.c]) * .15; p.avis = false;
+  for (const b in p.ed) if (p.ed[b] && b !== 'por' && b !== 'aer') p.ed[b]--;
+  for (const x of naCelula(e.c)) if ((x.k === 'ar' || x.k === 'missil') && !amigo(x.o, novo)) { const b = x.k === 'ar' ? baseProxima(x, M.cs[e.c]) : -1; if (b >= 0) { x.voo = { x: M.cs[x.c].x, y: M.cs[x.c].y }; x.mis = { t: b, fase: 'muda' }; } else remove(x); }
+  const q = M.cs[e.c];
+  if (novo === S.eu) registra(`${q.nome} conquistada.`, e.c, 'bom'); else if (ant === S.eu) registra(`Perdemos ${q.nome} para ${NP(novo)}.`, e.c, 'perigo');
+  const N = S.n[ant];
+  if (N.cap === e.c) {
+    const saque = Math.round(N.rec.din * .5); N.rec.din -= saque; S.n[novo].rec.din += saque;
+    const nova = doDono(ant).sort((a, b) => M.cs[b.id].val - M.cs[a.id].val)[0]; if (nova) N.cap = nova.id;
+    registra(`A capital de ${NP(ant)} caiu nas mãos de ${NP(novo)}!`, e.c, ant === S.eu ? 'perigo' : 'info');
+  }
+  if (!doDono(ant).length) {
+    N.vivo = false; S.a = S.a.filter(x => x.o !== ant); registra(`${NACOES[ant].nome} deixou de existir.`, e.c, 'info');
+    for (let i = 0; i < NACOES.length; i++) S.st[ant][i] = S.st[i][ant] = PAZ;
+  }
+  suprimento(); renda(); visao(); fimDeJogo();
+}
+const influencia = o => { let t = 0, m = 0; for (const id in S.p) { const v = M.cs[id].val; t += v; if (S.p[id].o === o) m += v; } return m / t; };
+function fimDeJogo() {
+  if (S.fim) return;
+  if (!S.n[S.eu].vivo) S.fim = { venceu: false, quem: -1 };
+  else for (let o = 0; o < NACOES.length; o++) if (influencia(o) >= META) S.fim = { venceu: o === S.eu, quem: o };
+}
+function opina(a, b, d) { S.rel[a][b] = S.rel[b][a] = Math.max(-100, Math.min(100, S.rel[a][b] + d)); }
+function declaraGuerra(a, b, cadeia) {
+  if (a === b || S.st[a][b] === GUERRA || !S.n[a].vivo || !S.n[b].vivo) return;
+  const traicao = S.st[a][b] === ALIANCA;
+  S.st[a][b] = S.st[b][a] = GUERRA; S.desde[a][b] = S.desde[b][a] = S.t; opina(a, b, -60);
+  registra(`${NACOES[a].nome} declarou guerra a ${NACOES[b].nome}.`, S.n[a].cap, b === S.eu ? 'perigo' : 'info');
+  if (!cadeia) {
+    for (let i = 0; i < NACOES.length; i++) if (i !== a && i !== b && S.n[i].vivo) {
+      opina(a, i, traicao ? -25 : -8);
+      if (S.st[i][b] === ALIANCA && S.st[i][a] !== ALIANCA) declaraGuerra(i, a, true);
+      else if (S.st[i][b] === ALIANCA) { S.st[i][a] = S.st[a][i] = PAZ; }
+    }
+  }
+  S.ped = S.ped.filter(x => !(x.de === a && b === S.eu)); repatria(); suprimento(); visao();
+}
+function fazPaz(a, b) {
+  S.st[a][b] = S.st[b][a] = PAZ; S.desde[a][b] = S.desde[b][a] = S.t; opina(a, b, 20); repatria(); suprimento(); visao();
+  registra(`${NACOES[a].nome} e ${NACOES[b].nome} assinaram a paz.`, S.n[a].cap, 'info');
+}
+function fazAlianca(a, b) { S.st[a][b] = S.st[b][a] = ALIANCA; S.desde[a][b] = S.desde[b][a] = S.t; opina(a, b, 15); registra(`${NACOES[a].nome} e ${NACOES[b].nome} agora são aliados.`, S.n[a].cap, 'info'); suprimento(); visao(); }
+function rompeAlianca(a, b) { S.st[a][b] = S.st[b][a] = PAZ; S.desde[a][b] = S.desde[b][a] = S.t; opina(a, b, -25); registra(`A aliança entre ${NP(a)} e ${NP(b)} acabou.`, S.n[a].cap, 'info'); repatria(); suprimento(); visao(); }
+function repatria() { // tropas em território onde não podem mais estar voltam para casa
+  for (const e of [...S.a]) if (e.k === 'terra') {
+    const p = S.p[e.c];
+    if (p && !amigo(e.o, p.o) && !emGuerra(e.o, p.o)) { const c = doDono(e.o).sort((a, b) => dist(M.cs[a.id], M.cs[e.c]) - dist(M.cs[b.id], M.cs[e.c]))[0]; if (!c) { remove(e); continue; } e.c = e.de = c.id; e.path = []; e.pr = 0; e.eng = false; }
+    else if (e.path.some(c => S.p[c] && !amigo(e.o, S.p[c].o) && !emGuerra(e.o, S.p[c].o))) { e.path = []; e.pr = 0; }
+  } else if (e.mis && e.mis.fase === 'ida' && S.p[e.mis.t] && !emGuerra(e.o, S.p[e.mis.t].o)) { if (e.k === 'missil') remove(e); else e.mis.fase = 'volta'; }
+}
+// respostas da IA às propostas do jogador
+function aceitaPaz(ia, outro) {
+  const dias = (S.t - S.desde[ia][outro]) / 24, raz = poderNacao(ia) / (poderNacao(outro) + 1);
+  return dias >= 2 && dias * .12 + (1.1 - raz) + guerras(ia).length * .15 - .25 > 0;
+}
+function aceitaAlianca(ia, outro) { return S.rel[ia][outro] >= 55 || (S.rel[ia][outro] >= 30 && guerras(ia).some(g => emGuerra(g, outro))); }
+const guerras = o => NACOES.map((_, i) => i).filter(i => i !== o && S.st[o][i] === GUERRA);
+function presente(de, para) { const r = S.n[de].rec; if (r.din < 1000) return false; r.din -= 1000; S.n[para].rec.din += 1000; opina(de, para, 14); return true; }
+
+/* ---------- economia ---------- */
+function suprimento() {
+  for (let o = 0; o < NACOES.length; o++) {
+    if (!S.n[o].vivo) continue;
+    const ok = new Set([S.n[o].cap]), fila = [S.n[o].cap]; let mar = false;
+    const expande = () => { while (fila.length) { const c = fila.pop(); if (S.p[c].ed.por) mar = true; for (const v of M.cs[c].viz) if (S.p[v] && !ok.has(v) && amigo(o, S.p[v].o)) { ok.add(v); fila.push(v); } } };
+    expande();
+    if (mar) { for (const p of doDono(o)) if (p.ed.por && !ok.has(p.id)) { ok.add(p.id); fila.push(p.id); } expande(); }
+    for (const p of doDono(o)) p.sup = ok.has(p.id);
+    // tropa em solo inimigo: abastecida se encostar em província própria ligada à capital (ou no mar)
+    for (const e of S.a) if (e.o === o && S.p[e.c] && !amigo(o, S.p[e.c].o)) e.corte = !M.cs[e.c].viz.some(v => M.cs[v].agua || (ok.has(v)));
+  }
+}
+function producao(p) {
+  const c = M.cs[p.id], n = S.n[p.o], f = (.3 + .7 * p.mor / 100) * (1 + .35 * p.ed.ind) * (1 + (n.tec.econ1 ? .15 : 0) + (n.tec.econ2 ? .15 : 0)) * (p.sup ? 1 : .25) * (c.val >= 5 ? 2.2 : 1) * (p.o === S.eu ? 1 : DIFIC[S.dif].prod);
+  const r = { din: 5 * f, sup: 1.2 * f, comb: .8 * f, efe: 1.5 * f }; r[c.esp] += { din: 8, sup: 7, comb: 5, efe: 6 }[c.esp] * f; return r;
+}
+function renda() {
+  S.n.forEach((n, o) => {
+    const g = { din: 0, sup: 0, comb: 0, efe: 0 }; for (const p of doDono(o)) { const r = producao(p); for (const k in g) g[k] += r[k]; }
+    const m = { din: 0, comb: 0 }; for (const e of S.a) if (e.o === o) for (const t in e.u) { m.din += UN[t].man.din * e.u[t].n; m.comb += UN[t].man.comb * e.u[t].n; }
+    n.ren = { ...g, din: g.din - m.din, comb: g.comb - m.comb }; n.bruto = g.din; n.man = m.din;
+  });
+}
+const pode = (o, custo) => Object.keys(custo).every(k => S.n[o].rec[k] >= custo[k]);
+const paga = (o, custo, s = 1) => { for (const k in custo) S.n[o].rec[k] -= custo[k] * s; };
+function impedeUnidade(p, t) {
+  const d = UN[t], n = S.n[p.o];
+  if (d.tec && !n.tec[d.tec]) return `Pesquise “${TEC[d.tec].nome}”`;
+  if (d.pred && p.ed[d.pred[0]] < d.pred[1]) return `Requer ${ED[d.pred[0]].nome}`;
+  if (!p.sup) return 'Província sem suprimento';
+  if (p.fila.length >= 5) return 'Fila cheia';
+  if (!pode(p.o, d.custo)) return 'Recursos insuficientes';
+  return '';
+}
+function treina(p, t) { const m = impedeUnidade(p, t); if (m) return { erro: m }; paga(p.o, UN[t].custo); p.fila.push({ t, r: UN[t].h / (1 + .15 * p.ed.ind) }); return { ok: true }; }
+function cancelaTreino(p, i) { const f = p.fila[i]; if (!f) return; p.fila.splice(i, 1); paga(p.o, UN[f.t].custo, -1); }
+const custoEd = (p, b) => { const k = p.ed[b] + 1, o = {}; for (const r in ED[b].custo) o[r] = Math.round(ED[b].custo[r] * (1 + .6 * (k - 1))); return o; };
+function impedeObra(p, b) {
+  if (ED[b].costa && !M.cs[p.id].costa) return 'Só no litoral'; if (p.ed[b] >= ED[b].max) return 'Nível máximo';
+  if (p.obra) return 'Já há uma obra em andamento'; if (!p.sup) return 'Província sem suprimento'; if (!pode(p.o, custoEd(p, b))) return 'Recursos insuficientes'; return '';
+}
+function constroi(p, b) { const m = impedeObra(p, b); if (m) return { erro: m }; paga(p.o, custoEd(p, b)); p.obra = { b, r: ED[b].h }; return { ok: true }; }
+const MERCADO = { lote: 500, venda: { sup: .3, comb: .4, efe: .15 }, compra: { sup: 1, comb: 1.3, efe: .8 } };
+function negocia(o, k, sentido) { // sentido: 1 compra, -1 vende um lote
+  const r = S.n[o].rec, v = MERCADO.lote * MERCADO[sentido > 0 ? 'compra' : 'venda'][k];
+  if (sentido > 0 ? r.din < v : r[k] < MERCADO.lote) return { erro: 'Recursos insuficientes' };
+  r.din -= sentido * v; r[k] += sentido * MERCADO.lote; return { ok: true };
+}
+function impedePesquisa(o, t) {
+  const n = S.n[o], d = TEC[t]; if (n.tec[t]) return 'Concluída'; if (n.pesq) return 'Laboratório ocupado';
+  const f = (d.req || []).filter(r => !n.tec[r]); if (f.length) return 'Requer ' + f.map(r => TEC[r].nome).join(' e '); if (n.rec.din < d.custo) return 'Dinheiro insuficiente'; return '';
+}
+function pesquisa(o, t) { const m = impedePesquisa(o, t); if (m) return { erro: m }; S.n[o].rec.din -= TEC[t].custo; S.n[o].pesq = { t, r: TEC[t].h }; return { ok: true }; }
+
+/* ---------- visão ---------- */
+let vis = new Set();
+function visao() {
+  vis = new Set(); const fora = S.n[S.eu].tec.intel ? 2 : 1;
+  const abre = c => { let f = [c]; vis.add(c); for (let i = 0; i < fora; i++) { const g = []; for (const x of f) for (const v of M.cs[x].viz) { vis.add(v); g.push(v); } f = g; } };
+  for (const id in S.p) if (amigo(S.eu, S.p[id].o)) abre(+id);
+  for (const e of S.a) if (amigo(S.eu, e.o) && !e.voo) abre(e.c);
+}
+const visivel = e => amigo(S.eu, e.o) || (e.voo ? emGuerra(S.eu, e.o) && e.mis && vis.has(e.mis.t) : vis.has(e.c));
+
+/* ---------- passo do tempo ---------- */
+function chega(e) {
+  const ant = e.c; e.c = e.path.shift(); e.de = ant; e.pr = 0;
+  const p = S.p[e.c]; if (p && emGuerra(p.o, e.o)) e.corte = !M.cs[e.c].viz.some(v => M.cs[v].agua || (S.p[v] && amigo(e.o, S.p[v].o) && S.p[v].sup));
+  if (temInimigo(e)) e.eng = true; else if (p && emGuerra(p.o, e.o)) conquista(e);
+  if (amigo(S.eu, e.o)) visao();
+  if (!e.path.length) junta(e);
+}
+const temInimigo = e => naCelula(e.c).some(x => x.k !== 'ar' && x.k !== 'missil' && emGuerra(x.o, e.o)) || (S.p[e.c] && emGuerra(S.p[e.c].o, e.o) && S.p[e.c].gar > 0);
+function anda(dt) {
+  for (const e of [...S.a]) {
+    if (!S.a.includes(e)) continue;
+    if (e.voo) {
+      const volta = e.mis.fase === 'volta';
+      if (volta && !(S.p[e.mis.base] && S.p[e.mis.base].o === e.o)) { const b = baseProxima(e, e.voo); if (b < 0) { remove(e); continue; } e.mis.base = b; }
+      const al = M.cs[volta ? e.mis.base : e.mis.t], d = dist(e.voo, al), v = UN[e.k === 'ar' ? 'air' : 'mis'].vel * dt;
+      if (d > v) { e.voo.x += (al.x - e.voo.x) * v / d; e.voo.y += (al.y - e.voo.y) * v / d; continue; }
+      if (e.mis.fase === 'ida') { e.voo.x = al.x; e.voo.y = al.y; impacto(e); continue; }
+      if (S.p[al.id].o !== e.o) { const b = baseProxima(e, e.voo); if (b < 0) remove(e); else { e.mis.fase = 'volta'; e.mis.base = b; } continue; }
+      const m = e.mis; e.c = e.de = al.id; e.voo = null; e.mis = null; junta(e);
+      if (m.fase === 'volta' && S.a.includes(e) && vida(e) > vidaMax(e) * .5) { // repete a missão enquanto houver tropa inimiga no alvo
+        if (naCelula(m.t).some(x => emGuerra(x.o, e.o)) && (e.o !== S.eu || vis.has(m.t))) voar(e, m.t);
+      }
+      continue;
+    }
+    if (!e.path.length) { if (S.p[e.c] && emGuerra(S.p[e.c].o, e.o) && e.k === 'terra' && !temInimigo(e)) { conquista(e); if (S.a.includes(e)) junta(e); } continue; }
+    const prox = e.path[0], q = S.p[prox];
+    if (q && !amigo(e.o, q.o) && !emGuerra(e.o, q.o)) { e.path = []; e.pr = 0; continue; }
+    if (temInimigo(e) && e.k === 'terra' && q && !amigo(e.o, q.o)) { e.pr = 0; continue; } // engajado: só recua para terreno amigo
+    if (!e.pr && S.p[e.c] && emGuerra(S.p[e.c].o, e.o) && e.k === 'terra' && !temInimigo(e)) conquista(e);
+    e.pr += velocidade(e, prox) * dt / dist(M.cs[e.c], M.cs[prox]);
+    for (const x of S.a) if (x.path[0] === e.c && x.c === prox && emGuerra(x.o, e.o) && x.k === e.k && x.pr + e.pr >= 1) { const r = x.pr < e.pr ? x : e; r.path = []; r.pr = 0; }
+    if (e.path.length && e.pr >= 1) chega(e);
+  }
+}
+function saidaMar(p) { return M.cs[p.id].viz.filter(v => M.cs[v].agua).sort((a, b) => naCelula(a).some(x => emGuerra(x.o, p.o)) - naCelula(b).some(x => emGuerra(x.o, p.o)))[0]; }
+function hora() {
+  batalhas(); bombardeios(); suprimento(); renda();
+  S.n.forEach((n, o) => {
+    if (!n.vivo) return;
+    for (const k in n.rec) n.rec[k] = Math.max(0, n.rec[k] + n.ren[k]);
+    if (n.pesq && --n.pesq.r <= 0) { n.tec[n.pesq.t] = true; if (o === S.eu) registra(`Pesquisa concluída: ${TEC[n.pesq.t].nome}.`, n.cap, 'bom'); n.pesq = null; }
+  });
+  for (const id in S.p) {
+    const p = S.p[id], c = M.cs[id], luta = S.bat.includes(+id);
+    const alvo = (p.sup ? 85 : 40) - (S.n[p.o].rec.din <= 0 ? 25 : 0) - (luta ? 20 : 0); p.mor += Math.sign(alvo - p.mor) * Math.min(.6, Math.abs(alvo - p.mor));
+    if (!luta) p.gar = Math.min(garMax(c), p.gar + garMax(c) * .02);
+    if (luta) continue;
+    if (p.obra && --p.obra.r <= 0) { p.ed[p.obra.b]++; if (p.o === S.eu) registra(`Obra concluída em ${c.nome}: ${ED[p.obra.b].nome}.`, +id, 'bom'); p.obra = null; }
+    if (p.fila.length && p.sup && --p.fila[0].r <= 0) {
+      const t = p.fila.shift().t, k = UN[t].k, e = cria(p.o, k, k === 'mar' ? saidaMar(p) : +id, { [t]: 1 });
+      const o = S.a.find(x => x !== e && x.o === e.o && x.k === k && x.c === e.c && !x.path.length && !x.voo && !x.gua && !x.eng);
+      if (o) { const sep = o.sep; o.sep = false; junta(o); if (sep && S.a.includes(o)) o.sep = true; }
+      if (p.o === S.eu) registra(`Nova unidade em ${c.nome}: ${UN[t].nome}.`, +id, 'bom');
+    }
+  }
+  for (const e of S.a) if (!e.eng && !e.voo && (M.cs[e.c].agua ? e.k === 'mar' : amigo(e.o, S.p[e.c].o) && S.p[e.c].sup)) for (const t in e.u) { const x = e.u[t]; x.hp = Math.min(x.n * UN[t].hp, x.hp + x.n * UN[t].hp * (e.path.length ? .004 : .015)); }
+  for (const e of S.a) if (S.p[e.c] && !amigo(e.o, S.p[e.c].o) && e.corte && !e.voo) for (const t in e.u) { const x = e.u[t]; x.hp = Math.max(x.n * UN[t].hp * .35, x.hp * .99); }
+  if (S.t % 24 < 1) for (let i = 0; i < NACOES.length; i++) for (let j = i + 1; j < NACOES.length; j++) if (S.n[i].vivo && S.n[j].vivo) {
+    let d = S.st[i][j] === ALIANCA ? 1.5 : -Math.sign(S.rel[i][j]) * .5; if (S.st[i][j] !== GUERRA && guerras(i).some(g => emGuerra(g, j))) d += 3; opina(i, j, d);
+  }
+  if (typeof iaHora === 'function') iaHora();
+  visao(); fimDeJogo();
+}
+function passo(dt) { // dt em horas
+  while (dt > 1e-9 && !S.fim) { const atehora = Math.floor(S.t + 1e-9) + 1 - S.t, d = Math.min(dt, .1, atehora); anda(d); S.t += d; dt -= d; if (atehora - d < 1e-9) { S.t = Math.round(S.t); hora(); } }
+}
+
+'use strict';
+/* IA das nações adversárias. Cada nação pensa a cada 4 horas, em horários diferentes. */
+function iaHora() {
+  for (let o = 0; o < NACOES.length; o++) {
+    if (!S.n[o].vivo || (o === S.eu && !S.auto)) continue;
+    const h = Math.round(S.t); if ((h + o) % 4 === 0) { iaEconomia(o); iaTropas(o); }
+    if ((h + o * 5) % 24 === 0) iaDiplomacia(o);
+  }
+}
+const sorteia = l => l[Math.floor(R() * l.length)];
+function iaEconomia(o) {
+  const n = S.n[o], ps = doDono(o).filter(p => p.sup), g = guerras(o), reserva = g.length ? 200 : 700;
+  for (const k of ['sup', 'comb', 'efe']) if (n.rec[k] > 3000) negocia(o, k, -1);
+  if (!n.pesq) {
+    const pref = ['econ1', 'inf1', 'logist', 'aviacao', 'arm1', 'marinha', 'art1', 'aa1', 'inf2', 'arm2', 'econ2', 'air1', 'misseis', 'nav1'];
+    const ok = pref.filter(t => !impedePesquisa(o, t)).slice(0, 4); if (ok.length && n.rec.din > TEC[ok[0]].custo + reserva) pesquisa(o, sorteia(ok));
+  }
+  const obras = ps.filter(p => p.obra).length;
+  if (obras < 2 && n.rec.din > 1400 + reserva) {
+    const cid = ps.filter(p => M.cs[p.id].val >= 5 && !impedeObra(p, 'ind')), fro = ps.filter(p => fronteira(p.id, o) && M.cs[p.id].val >= 5 && !impedeObra(p, 'def'));
+    if (cid.length) constroi(sorteia(cid), 'ind'); else if (fro.length) constroi(sorteia(fro), 'def');
+  }
+  let filas = ps.reduce((s, p) => s + p.fila.length, 0);
+  const teto = n.bruto * (g.length ? .7 : .48);
+  for (let i = 0; i < 4 && filas < 8 && n.man + filas * 2 < teto; i++) {
+    const t = iaEscolhe(o), cand = ps.filter(p => p.fila.length < 2 && !S.bat.includes(p.id) && !impedeUnidade(p, t)); if (!cand.length || n.rec.din < UN[t].custo.din + reserva * .5) continue;
+    cand.sort((a, b) => (M.cs[b.id].val + 3 * b.ed.ind) - (M.cs[a.id].val + 3 * a.ed.ind)); treina(cand[Math.floor(R() * Math.min(3, cand.length))], t); filas++;
+  }
+}
+function iaEscolhe(o) {
+  const tem = {}; for (const e of S.a) if (e.o === o) for (const t in e.u) tem[t] = (tem[t] || 0) + e.u[t].n;
+  const inimAr = guerras(o).some(g => S.n[g].tec.aviacao), tec = S.n[o].tec;
+  const quer = { inf: 10, arm: 6, art: 3, aa: inimAr ? 3 : 1, air: tec.aviacao ? 3 : 0, nav: tec.marinha ? 2 : 0, mis: tec.misseis ? 1 : 0 };
+  return Object.keys(quer).filter(t => quer[t]).map(t => [(tem[t] || 0) / quer[t] + R() * .4, t]).sort((a, b) => a[0] - b[0])[0][1];
+}
+const fronteira = (c, o) => M.cs[c].viz.some(v => S.p[v] && !amigo(o, S.p[v].o));
+function ameaca(c, o) { let s = 0; for (const v of M.cs[c].viz) for (const e of naCelula(v)) if (emGuerra(e.o, o)) s += poder(e); return s; }
+function iaTropas(o) {
+  const g = guerras(o), cap = S.n[o].cap, meus = S.a.filter(e => e.o === o), ps = doDono(o);
+  for (const e of meus) {
+    if (!S.a.includes(e) || e.gua || e.voo) continue;
+    if (e.k === 'ar' || e.k === 'missil') { iaVoo(e, g); continue; }
+    if (e.k === 'mar') { if (!e.path.length) iaMar(e, g, cap); continue; }
+    if (e.eng) { // recua se a luta estiver perdida
+      if (S.p[e.c] && S.p[e.c].o !== o && !e.path.length && poderDefesa(e.c) - poder(e, true) > poder(e) * 2.6) { const v = M.cs[e.c].viz.find(x => S.p[x] && amigo(o, S.p[x].o)); if (v !== undefined) mover(e, v); }
+      continue;
+    }
+    if (e.path.length) continue;
+    if (e.c === cap && !S.a.some(x => x.o === o && x.gua && x.c === cap) && e.u.inf && e.u.inf.n > 2) { const d = dividir(e, { inf: 2 }); if (d) { d.gua = true; d.sep = e.sep = false; } }
+    const rt = rotas(e, e.c);
+    if (g.length) {
+      if (vida(e) < vidaMax(e) * .55 && S.p[e.c] && S.p[e.c].o === o && !ameaca(e.c, o)) continue; // recompõe
+      let melhor = null, mn = 0; const pw = poder(e);
+      for (const id in S.p) {
+        const c = +id, q = S.p[id]; if (!emGuerra(q.o, o) || rt.d[c] === Infinity) continue;
+        const reforco = meus.reduce((s, x) => x !== e && x.k === 'terra' && (x.path.at(-1) === c || x.c === c) ? s + poder(x) : s, 0);
+        const d = poderDefesa(c) + 4, raz = (pw + reforco) / d; if (raz < 1.3) continue;
+        const nota = (M.cs[c].val + 3 + (M.cs[c].dono0 === o ? 4 : 0)) * Math.min(2, raz) / (rt.d[c] + 10) / (1 + reforco / (d * 2)); if (nota > mn) { mn = nota; melhor = c; }
+      }
+      if (melhor !== null) { mover(e, melhor); continue; }
+    }
+    let m = null, mn = -1e9; // posição defensiva
+    for (const p of ps) {
+      if (rt.d[p.id] === Infinity || (!fronteira(p.id, o) && p.id !== cap)) continue;
+      const la = meus.reduce((s, x) => x !== e && x.k === 'terra' && (x.path.at(-1) ?? x.c) === p.id ? s + poder(x) : s, 0), am = ameaca(p.id, o);
+      const hostil = M.cs[p.id].viz.some(v => S.p[v] && emGuerra(S.p[v].o, o));
+      const nota = am * .4 + M.cs[p.id].val * 3 + (hostil ? 25 : 0) - rt.d[p.id] * .6 - (g.length ? Math.max(0, la - am) * .1 : la * .6); if (nota > mn) { mn = nota; m = p.id; }
+    }
+    if (m !== null && m !== e.c) mover(e, m);
+  }
+}
+function iaVoo(e, g) {
+  if (!g.length) return; const raio = UN[e.k === 'ar' ? 'air' : 'mis'].raio; if (e.k === 'ar' && vida(e) < vidaMax(e) * .7) return;
+  let m = null, mn = e.k === 'ar' ? 15 : 90;
+  for (const x of S.a) if (!x.voo && emGuerra(x.o, e.o) && x.k !== 'ar' && x.k !== 'missil' && dist(M.cs[x.c], M.cs[e.c]) < raio) { const aa = x.u.aa ? x.u.aa.n : 0, s = vida(x) / (1 + aa * (e.k === 'ar' ? .8 : .3)) * (x.eng ? 1.5 : 1); if (s > mn) { mn = s; m = x.c; } }
+  if (m !== null) mover(e, m);
+}
+function iaMar(e, g, cap) {
+  const rt = rotas(e, e.c); let m = null, mn = 0;
+  for (const c of M.cs) if (c.agua && rt.d[c.id] < 120) {
+    let s = 0; const ini = naCelula(c.id).filter(x => emGuerra(x.o, e.o)).reduce((a, x) => a + poder(x), 0);
+    if (ini > poder(e) * 1.1) continue; if (ini) s += 30;
+    for (const v of c.viz) if (S.p[v] && emGuerra(S.p[v].o, e.o)) s += 2 + M.cs[v].val + naCelula(v).length * 4;
+    s /= rt.d[c.id] + 15; if (s > mn) { mn = s; m = c.id; }
+  }
+  if (m !== null && m !== e.c) mover(e, m);
+}
+function iaDiplomacia(o) {
+  const ag = NACOES[o].perfil * DIFIC[S.dif].agr, pw = poderNacao(o), g = guerras(o), dia = S.t / 24;
+  for (const x of g) { // busca paz
+    if (!aceitaPaz(o, x) || R() > .35) continue;
+    if (x === S.eu && !S.auto) { if (!S.ped.some(p => p.de === o)) { S.ped.push({ de: o, tipo: 'paz', t: S.t }); registra(`${NACOES[o].nome} propõe paz. Responda em Diplomacia.`, S.n[o].cap, 'info'); } } else if (aceitaPaz(x, o)) fazPaz(o, x);
+  }
+  for (let x = 0; x < NACOES.length; x++) {
+    if (x === o || !S.n[x].vivo || S.st[o][x] !== PAZ) continue;
+    if (x !== S.eu && aceitaAlianca(o, x) && aceitaAlianca(x, o) && !guerras(o).some(k => S.st[k][x] === ALIANCA) && S.st[o].filter(k => k === ALIANCA).length < 1 && S.st[x].filter(k => k === ALIANCA).length < 1) { fazAlianca(o, x); return; }
+    if (x === S.eu && aceitaAlianca(o, x) && R() < .2 && !S.ped.some(p => p.de === o)) { S.ped.push({ de: o, tipo: 'alianca', t: S.t }); registra(`${NACOES[o].nome} oferece uma aliança.`, S.n[o].cap, 'info'); }
+  }
+  for (const x of NACOES.keys()) if (S.st[o][x] === ALIANCA && S.rel[o][x] < 10) rompeAlianca(o, x);
+  if (g.length >= 2 || dia < 4) return;
+  const viz = new Set(); for (const p of doDono(o)) for (const v of M.cs[p.id].viz) if (S.p[v] && S.p[v].o !== o) viz.add(S.p[v].o);
+  let m = null, mn = .7;
+  for (let x = 0; x < NACOES.length; x++) {
+    if (x === o || !S.n[x].vivo || S.st[o][x] !== PAZ || S.t - S.desde[o][x] < 96) continue;
+    const raz = pw / (poderNacao(x) + 1), lider = Math.max(0, influencia(x) - .25) * 3;
+    const nota = (raz - .8) * .6 * ag - S.rel[o][x] / 120 + (viz.has(x) ? .25 : -.2) + lider + Math.min(.35, dia * .008) - g.length * .35 - guerras(x).length * (.6 / DIFIC[S.dif].agr) + R() * .3; if (nota > mn && raz > .75) { mn = nota; m = x; }
+  }
+  if (m !== null) declaraGuerra(o, m);
+}
+
+'use strict';
+/* Tela: mapa em canvas, painéis e controles. */
+const $ = s => document.querySelector(s), cv = $('#mapa'), cx = cv.getContext('2d');
+const base = document.createElement('canvas'), bx = base.getContext('2d');
+// silhuetas originais, caixa 36×26
+const SIL = {
+  inf: 'M18 2c4 0 7 3 7 7h2v2H9V9h2c0-4 3-7 7-7zM12 13h12v2c0 3-2 5-6 5s-6-2-6-5zM6 25c0-3 4-4 7-4l5 2 5-2c3 0 7 1 7 4z',
+  arm: 'M12 6h11l2 3h10v2H25l-1 3H10l-1-5zM5 15h25l3 4-3 5H6l-4-5zM9 18a2 2 0 100 4 2 2 0 000-4zm8 0a2 2 0 100 4 2 2 0 000-4zm8 0a2 2 0 100 4 2 2 0 000-4z',
+  art: 'M10 12L32 2l1 3-19 11zM8 12l8 3 9 9h-4l-6-5a5 5 0 11-7-7z',
+  aa: 'M13 12L24 1l2 2-11 11zM18 15L29 4l2 2-11 11zM5 18h26v3H5zM9 22a2 2 0 100 4 2 2 0 000-4zm8 0a2 2 0 100 4 2 2 0 000-4zm9 0a2 2 0 100 4 2 2 0 000-4z',
+  air: 'M34 13l-9-2L15 1h-4l5 10-8 .5L4 7H2l1 6-1 6h2l4-4.500 8 .5-5 10h4l10-10z',
+  nav: 'M2 16h32l-5 8H7zM9 11h13v4H9zM13 6h5v4h-5zM15 1h1.500v5H15zM24 12h7v2h-7z',
+  mis: 'M34 13l-6-4H11L6 4H3l2 7v4l-2 7h3l5-5h17z',
+};
+const P2 = {}; for (const k in SIL) P2[k] = new Path2D(SIL[k]);
+const svg = t => `<svg viewBox="0 0 36 26" aria-hidden="true"><path fill-rule="evenodd" d="${SIL[t]}"/></svg>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const num = n => Math.round(n).toLocaleString('pt-BR'), sinal = n => (n >= 0 ? '+' : '−') + Math.abs(n).toFixed(0);
+const data = t => `Dia ${Math.floor(t / 24) + 1}, ${String(Math.floor(t % 24)).padStart(2, '0')}h`;
+const cam = { x: LARG / 2, y: ALT / 2, z: 1 }; let LW = 0, AH = 0, dpr = 1;
+let sel = [], selP = null, vel = 1, ult = 1, rodando = false, modo = false, janela = null, sujo = true, paths = [], repart = null, chaveDono = '', som = true, ini = { eu: 1, dif: 'normal', semente: 1 + Math.floor(Math.random() * 9999) };
+const guarda = { le(k) { try { return localStorage.getItem(k); } catch { return null; } }, poe(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } } };
+const SALVO = 'meridiano-partido';
+aoJuntar = (de, para) => { if (sel.includes(de)) sel = [...new Set(sel.map(i => i === de ? para : i))]; };
+som = guarda.le(SALVO + '-som') !== '0';
+
+/* ---------- som sintetizado ---------- */
+let ac = null, ultSom = 0;
+function toca(tipo) {
+  if (!som || !ac || performance.now() - ultSom < 120) return; ultSom = performance.now();
+  const t = ac.currentTime, g = ac.createGain(); g.connect(ac.destination);
+  if (tipo === 'boom') { const n = ac.createBufferSource(), b = ac.createBuffer(1, ac.sampleRate * .5, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3); n.buffer = b; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 320; n.connect(f).connect(g); g.gain.value = .22; n.start(); return; }
+  const o = ac.createOscillator(); o.type = tipo === 'perigo' ? 'sawtooth' : 'triangle'; const fr = { ordem: [420, 560], bom: [520, 780], perigo: [240, 180] }[tipo]; o.frequency.setValueAtTime(fr[0], t); o.frequency.setValueAtTime(fr[1], t + .08);
+  g.gain.setValueAtTime(.05, t); g.gain.exponentialRampToValueAtTime(.001, t + .25); o.connect(g); o.start(); o.stop(t + .26);
+}
+
+/* ---------- mapa ---------- */
+function preparaMapa() {
+  paths = M.cs.map(c => { const p = new Path2D(); c.contorno.forEach((q, i) => i ? p.lineTo(q[0], q[1]) : p.moveTo(q[0], q[1])); p.closePath(); return p; });
+  paths.costa = new Path2D(); paths.terra = new Path2D(); paths.mar = new Path2D();
+  const r = sorteio(M.semente + 5);
+  for (const c of M.cs) {
+    if (!c.agua) paths.terra.addPath(paths[c.id]);
+    for (const e of c.arestas) if (e.v >= 0 && !c.agua && M.cs[e.v].agua) e.pts.forEach((q, i) => i ? paths.costa.lineTo(q[0], q[1]) : paths.costa.moveTo(q[0], q[1]));
+      else if (c.agua && e.v > c.id && M.cs[e.v].agua) e.pts.forEach((q, i) => i ? paths.mar.lineTo(q[0], q[1]) : paths.mar.moveTo(q[0], q[1]));
+    c.marcas = []; if (c.ter === 'mata' || c.ter === 'morro') for (let i = 0; i < 9; i++) { const a = r() * 6.28, d = 16 + r() * 22; c.marcas.push([c.x + Math.cos(a) * d * 1.1, c.y + Math.sin(a) * d * .8, .7 + r() * .6]); }
+  }
+  sujo = true;
+}
+function tamanho() { dpr = Math.min(2, devicePixelRatio || 1); LW = innerWidth; AH = innerHeight; for (const c of [cv, base]) { c.width = LW * dpr; c.height = AH * dpr; } limita(); sujo = true; }
+const zMin = () => Math.max(.3, Math.min(LW / LARG, AH / ALT) * .92);
+function limita() { cam.z = Math.max(zMin(), Math.min(4, cam.z)); cam.x = Math.max(0, Math.min(LARG, cam.x)); cam.y = Math.max(0, Math.min(ALT, cam.y)); }
+const mundo = (x, y) => ({ x: (x - LW / 2) / cam.z + cam.x, y: (y - AH / 2) / cam.z + cam.y });
+const transf = c => c.setTransform(dpr * cam.z, 0, 0, dpr * cam.z, dpr * (LW / 2 - cam.x * cam.z), dpr * (AH / 2 - cam.y * cam.z));
+function foco(c, z) { const q = M.cs[c]; cam.x = q.x; cam.y = q.y; if (z) cam.z = z; limita(); sujo = true; }
+const tinta = (hex, k) => { const n = parseInt(hex.slice(1), 16), m = (v) => Math.round(v + (238 - v) * k); return `rgb(${m(n >> 16)},${m(n >> 8 & 255)},${m(n & 255)})`; };
+function pintaBase() {
+  const c = bx, z = cam.z; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#8fb9c0'; c.fillRect(0, 0, base.width, base.height); transf(c);
+  c.lineJoin = c.lineCap = 'round';
+  for (const [w, cor] of [[74, '#9ac2c8'], [48, '#a8cdd1'], [26, '#b9dadb'], [10, '#cfe7e5']]) { c.strokeStyle = cor; c.lineWidth = w; c.stroke(paths.costa); }
+  if (z > .8) { c.strokeStyle = '#5f929c55'; c.lineWidth = .8; c.setLineDash([2, 6]); c.stroke(paths.mar); c.setLineDash([]); }
+  for (const q of M.cs) if (!q.agua) {
+    const p = S ? S.p[q.id] : null, o = p ? p.o : q.dono0, cor = NACOES[o].cor; c.fillStyle = tinta(cor, .42); c.fill(paths[q.id]); c.strokeStyle = tinta(cor, .42); c.lineWidth = .7; c.stroke(paths[q.id]);
+    if (p && !p.sup) { c.save(); c.clip(paths[q.id]); c.strokeStyle = '#10313a66'; c.lineWidth = 2; c.beginPath(); for (let i = -80; i < 80; i += 9) { c.moveTo(q.x + i - 60, q.y - 60); c.lineTo(q.x + i + 60, q.y + 60); } c.stroke(); c.restore(); }
+    c.fillStyle = tinta(cor, .12); c.strokeStyle = tinta(cor, .0);
+    for (const [x, y, s] of q.marcas) { if (q.ter === 'morro') { c.lineWidth = 1.3; c.beginPath(); c.moveTo(x - 6 * s, y + 4 * s); c.lineTo(x, y - 5 * s); c.lineTo(x + 6 * s, y + 4 * s); c.stroke(); } else { c.beginPath(); c.arc(x, y, 3.2 * s, 0, 7); c.fill(); } }
+  }
+  for (const q of M.cs) if (!q.agua) { // fronteiras
+    const o = S ? S.p[q.id].o : q.dono0;
+    for (const e of q.arestas) if (e.v >= 0 && !M.cs[e.v].agua) {
+      const ov = S ? S.p[e.v].o : M.cs[e.v].dono0; if (ov === o && e.v < q.id) continue;
+      c.beginPath(); e.pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]));
+      if (ov === o) { c.strokeStyle = '#ffffff70'; c.lineWidth = 1; c.stroke(); } else if (e.v > q.id) { c.strokeStyle = S && S.st[o][ov] === GUERRA ? '#a3200f' : '#24474f'; c.lineWidth = S && S.st[o][ov] === GUERRA ? 3.4 : 2; c.stroke(); }
+    }
+  }
+  c.strokeStyle = '#24474f'; c.lineWidth = 1.5; c.stroke(paths.costa);
+  if (S) { c.fillStyle = '#10313a30'; for (const q of M.cs) if (!q.agua && !vis.has(q.id)) c.fill(paths[q.id]); }
+  // cidades e nomes
+  c.textAlign = 'center';
+  for (const q of M.cs) if (!q.agua) {
+    const y = q.y + 21, cap = S ? S.n.some((n, i) => n.vivo && n.cap === q.id) : q.val === 10;
+    if (q.val >= 5) { c.fillStyle = '#16343c'; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); if (cap) { for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 3.4 : 8; c.lineTo(q.x + Math.cos(a) * r, y + Math.sin(a) * r); } c.closePath(); } else c.rect(q.x - 4, y - 4, 8, 8); c.stroke(); c.fill(); }
+    if (z > 1.25 || (q.val >= 5 && z > .75)) { const t = Math.max(9, 12.5 / z); c.font = `600 ${t}px Bahnschrift,"Roboto Condensed","Arial Narrow",sans-serif`; c.lineWidth = 3 / z; c.strokeStyle = '#ffffffb8'; c.fillStyle = '#16343c'; const yy = y + (q.val >= 5 ? 9 : 0) + t * .8; c.strokeText(q.nome, q.x, yy); c.fillText(q.nome, q.x, yy); }
+    if (S && z > 1.25) { const ed = S.p[q.id].ed, s = [ed.def ? 'F' + ed.def : '', ed.ind ? 'I' + ed.ind : '', ed.aer ? 'A' : '', ed.por ? 'P' : ''].filter(Boolean).join(' '); if (s) { c.font = `600 ${8.500}px Bahnschrift,"Arial Narrow",sans-serif`; c.fillStyle = '#16343cc0'; c.fillText(s, q.x, q.y - 21); } }
+  }
+  if (z <= .75) for (let o = 0; o < NACOES.length; o++) { // nome da nação
+    const l = M.cs.filter(q => !q.agua && (S ? S.p[q.id].o : q.dono0) === o); if (!l.length) continue;
+    const mx = l.reduce((s, q) => s + q.x, 0) / l.length, my = l.reduce((s, q) => s + q.y, 0) / l.length, m = l.reduce((a, q) => Math.hypot(q.x - mx, q.y - my) < Math.hypot(a.x - mx, a.y - my) ? q : a);
+    c.font = `700 ${24 / z}px Bahnschrift,"Roboto Condensed","Arial Narrow",sans-serif`; c.lineWidth = 5 / z; c.strokeStyle = '#ffffffa0'; c.fillStyle = '#16343c'; c.strokeText(NACOES[o].curto, m.x, m.y - 18 / z); c.fillText(NACOES[o].curto, m.x, m.y - 18 / z);
+  }
+}
+const forte = e => Object.keys(e.u).sort((a, b) => e.u[b].hp - e.u[a].hp)[0];
+let fichas = [];
+function pintaFichas() {
+  fichas = []; const porC = new Map(), k = Math.max(.72, Math.min(1.25, cam.z * .95)) / cam.z;
+  for (const e of S.a) if (visivel(e)) { const ch = e.voo || (e.path.length && e.pr > .08) ? 'm' + e.id : e.c; const l = porC.get(ch); l ? l.push(e) : porC.set(ch, [e]); }
+  for (const e of sel.map(acha)) if (e && e.path.length) { cx.strokeStyle = '#16343c'; cx.lineWidth = 2.5 / cam.z; cx.setLineDash([8 / cam.z, 5 / cam.z]); cx.beginPath(); const p = posExe(e); cx.moveTo(p.x, p.y); for (const c of e.path) cx.lineTo(M.cs[c].x, M.cs[c].y); cx.stroke(); cx.setLineDash([]); const f = M.cs[e.path.at(-1)]; cx.beginPath(); cx.arc(f.x, f.y, 6 / cam.z, 0, 7); cx.fillStyle = '#ffb13b'; cx.fill(); cx.stroke(); }
+  for (const l of porC.values()) l.forEach((e, i) => {
+    const p = posExe(e), x = p.x + (i - (l.length - 1) / 2) * 21 * k, y = p.y - (i % 2) * 7 * k, w = 40 * k, h = 27 * k, s = sel.includes(e.id);
+    fichas.push({ e, x, y, w, h });
+    cx.save(); cx.translate(x, y); cx.scale(k, k);
+    cx.fillStyle = '#0b242b50'; cx.fillRect(-18, -11, 40, 27);
+    cx.fillStyle = NACOES[e.o].cor; cx.beginPath(); cx.moveTo(-20, -13.500); cx.lineTo(20, -13.500); cx.lineTo(20, 13.500); if (e.o === S.eu) cx.lineTo(-20, 13.500); else { cx.lineTo(-20, 13.500); cx.lineTo(-15, 0); } cx.closePath(); cx.fill();
+    cx.lineWidth = s ? 3.5 : 1.4; cx.strokeStyle = s ? '#ffb13b' : e.o === S.eu ? '#fff' : '#16343c'; cx.stroke();
+    cx.save(); cx.translate(-14, -10.500); cx.scale(.56, .62); cx.fillStyle = '#fff'; cx.fill(P2[forte(e)], 'evenodd'); cx.restore();
+    cx.fillStyle = '#fff'; cx.font = '700 13px Bahnschrift,"Arial Narrow",sans-serif'; cx.textAlign = 'center'; cx.fillText(qtd(e), 13, 3);
+    const v = vida(e) / vidaMax(e); cx.fillStyle = '#0006'; cx.fillRect(-15, 8, 31, 3); cx.fillStyle = v > .6 ? '#c9f5b9' : v > .3 ? '#ffd35c' : '#ff8a70'; cx.fillRect(-15, 8, 31 * v, 3);
+    if (M.cs[e.c].agua && e.k === 'terra') { cx.strokeStyle = '#16343c'; cx.lineWidth = 2; cx.beginPath(); cx.arc(0, 11, 20, .5, 2.64); cx.stroke(); }
+    cx.restore();
+  });
+}
+function pintaFx(dt) {
+  const luta = {}; for (const f of fx) { if (!f.t) { if (vis.has(f.c)) toca('boom'); } f.t += dt; }
+  for (let i = fx.length - 1; i >= 0; i--) if (fx[i].t > 1.4 || fx.length > 300) fx.splice(i, 1);
+  for (const f of fx) {
+    if (!vis.has(f.c)) continue; const q = M.cs[f.c], k = f.t / 1.4;
+    if (f.tipo === 'luta') { if (luta[f.c]) continue; luta[f.c] = 1; for (let i = 0; i < 5; i++) { const a = i * 2.4 + Math.floor(f.t * 7), r = 16 + (i * 13 + Math.floor(f.t * 7) * 5) % 14; cx.fillStyle = i % 2 ? '#ffdf7a' : '#ff7a3c'; cx.beginPath(); cx.arc(q.x + Math.cos(a) * r, q.y + Math.sin(a) * r, 2 + (i + Math.floor(f.t * 9)) % 3, 0, 7); cx.fill(); } }
+    else if (f.tipo === 'tiro') { const d = M.cs[f.de], u = Math.min(1, k * 1.6); cx.fillStyle = '#2b1c00'; cx.beginPath(); cx.arc(d.x + (q.x - d.x) * u, d.y + (q.y - d.y) * u - Math.sin(u * 3.14) * 26, 2.6, 0, 7); cx.fill(); if (u === 1) { cx.fillStyle = `rgba(255,140,60,${1 - k})`; cx.beginPath(); cx.arc(q.x, q.y, 13 * k, 0, 7); cx.fill(); } }
+    else { cx.strokeStyle = `rgba(190,50,20,${1 - k})`; cx.lineWidth = 7 * (1 - k); cx.beginPath(); cx.arc(q.x, q.y, 52 * k * f.g + 3, 0, 7); cx.stroke(); cx.fillStyle = `rgba(255,190,80,${.8 * (1 - k)})`; cx.beginPath(); cx.arc(q.x, q.y, 24 * f.g * (1 - k), 0, 7); cx.fill(); }
+  }
+}
+function pinta(dt) {
+  if (S) { const k = Object.values(S.p).map(p => p.o + (p.sup ? 's' : 'n') + p.ed.def + p.ed.ind + p.ed.aer + p.ed.por).join('') + S.st.join() + vis.size + [...vis].reduce((a, b) => a + b * b, 0) + S.n.map(n => n.cap); if (k !== chaveDono) { chaveDono = k; sujo = true; } }
+  if (sujo) { pintaBase(); sujo = false; }
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(base, 0, 0); if (!S) return; transf(cx); cx.lineJoin = 'round';
+  if (selP !== null) { cx.strokeStyle = '#ffb13b'; cx.lineWidth = 3.5 / Math.sqrt(cam.z); cx.stroke(paths[selP]); }
+  const a = sel.length === 1 && acha(sel[0]); if (a && (a.k === 'ar' || a.k === 'missil') && !a.voo) { const q = M.cs[a.c]; cx.beginPath(); cx.arc(q.x, q.y, UN[a.k === 'ar' ? 'air' : 'mis'].raio, 0, 7); cx.fillStyle = '#ffb13b1c'; cx.fill(); cx.strokeStyle = '#8a5200'; cx.lineWidth = 2 / cam.z; cx.setLineDash([10, 7]); cx.stroke(); cx.setLineDash([]); }
+  pintaFichas(); pintaFx(dt);
+}
+
+/* ---------- painéis ---------- */
+let prensa = false; addEventListener('pointerdown', () => { prensa = true; if (!ac) try { ac = new AudioContext(); } catch { /* sem áudio */ } }, true); for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => setTimeout(() => { prensa = false; }), true);
+function poe(el, html) { if (el._h === html || (prensa && el._h && el.contains(document.activeElement))) return; const f = el.contains(document.activeElement) ? document.activeElement.dataset : null, k = f && [f.a, f.x]; el.innerHTML = el._h = html; if (k) for (const b of el.querySelectorAll('[data-a]')) if (b.dataset.a === k[0] && b.dataset.x === k[1]) { b.focus({ preventScroll: true }); break; } }
+const avisa = (t => m => { const a = $('#aviso'); a.textContent = m; a.hidden = false; clearTimeout(t); t = setTimeout(() => { a.hidden = true; }, 2800); })();
+const custoTxt = c => Object.entries(c).filter(x => x[1]).map(([k, v]) => `${num(v)} ${REC[k].toLowerCase()}`).join(', ');
+const nac = o => `<span class="cor" style="background:${NACOES[o].cor}"></span>${NACOES[o].nome}`;
+const ROT = ['Paz', 'Guerra', 'Aliança'];
+function painel() {
+  sel = sel.filter(i => { const e = acha(i); return e && visivel(e); }); const l = $('#lado');
+  if (sel.length) { l.hidden = false; poe(l, painelExe(sel.map(acha))); } else if (selP !== null) { l.hidden = false; poe(l, painelProv(selP)); } else l.hidden = true;
+  const n = S.n[S.eu]; poe($('#rec'), Object.keys(REC).map(k => `<div><small>${REC[k]}</small><b>${num(n.rec[k])}</b><i class="${n.ren[k] < 0 ? 'n' : ''}">${sinal(n.ren[k])}/h</i></div>`).join('') + `<div title="Vença com ${META * 100}%"><small>Influência</small><b>${(influencia(S.eu) * 100).toFixed(0)}%</b><i>de ${META * 100}%</i></div>`);
+  $('#relogio').textContent = data(S.t); for (const b of $('#vel').children) b.classList.toggle('on', +b.dataset.v === vel);
+  poe($('#nped'), S.ped.length ? `<span class="pt">${S.ped.length}</span>` : '');
+  poe($('#feed'), S.log.slice(-6).map(x => `<button class="${x.tipo}" data-a="ir" data-x="${x.c}"><time>${data(x.t)}</time>${esc(x.txt)}</button>`).join(''));
+}
+function painelExe(es) {
+  const e = es[0], meu = e.o === S.eu, q = M.cs[e.c], tot = {}; for (const x of es) for (const t in x.u) { const y = tot[t] || (tot[t] = { n: 0, hp: 0 }); y.n += x.u[t].n; y.hp += x.u[t].hp; }
+  let est = e.voo ? 'Em voo' : e.eng ? 'Em combate' : e.path.length ? `Em marcha para ${esc(M.cs[e.path.at(-1)].nome)}` : 'Parado'; if (e.path.length) { let h = (1 - e.pr) * dist(q, M.cs[e.path[0]]) / velocidade(e, e.path[0]); for (let i = 1; i < e.path.length; i++) h += dist(M.cs[e.path[i - 1]], M.cs[e.path[i]]) / velocidade(e, e.path[i]); est += `, cerca de ${Math.ceil(h)}h`; }
+  let h = `<div class="cab"><div><h2>${es.length > 1 ? es.length + ' exércitos' : { terra: 'Exército', mar: 'Esquadra', ar: 'Esquadrilha', missil: 'Mísseis' }[e.k]}</h2><div class="sub">${nac(e.o)}<br>${esc(q.nome)}. ${est}.</div></div><button data-a="fecha" aria-label="Fechar">×</button></div>`;
+  if (meu && !abast(e)) h += '<p class="mot sub" style="color:#ffc9a0">Linha de suprimento cortada: metade do dano e perdas por desgaste. Reconecte à capital.</p>';
+  if (meu && q.agua && e.k === 'terra') h += '<p class="sub">Embarcado: muito vulnerável a navios.</p>';
+  h += '<h3>Tropas</h3>'; const um = es.length === 1 && meu && !e.voo && !e.path.length && qtd(e) > 1;
+  for (const t in tot) { const v = tot[t].hp / (tot[t].n * UN[t].hp), r = repart ? repart[t] || 0 : 0; h += `<div class="item">${svg(t)}<b>${tot[t].n} × ${UN[t].nome}</b>${repart && um ? `<span class="qt" style="grid-column:-2/-1"><button data-a="q-" data-x="${t}" aria-label="Menos">−</button>${r}<button data-a="q+" data-x="${t}" aria-label="Mais">+</button></span>` : `<span class="sub">${Math.round(v * 100)}%</span>`}<div class="barra v" style="grid-column:2/-1"><i style="width:${v * 100}%"></i></div></div>`; }
+  if (!meu) return h;
+  if (repart && um) return h + `<div class="acoes"><button class="ac" data-a="destaca">Destacar</button><button data-a="cancdiv">Cancelar</button></div>`;
+  h += `<div class="acoes"><button class="ac" data-a="ordem">${modo ? 'Clique no destino…' : e.k === 'ar' || e.k === 'missil' ? 'Atacar ou mudar de base' : 'Mover ou atacar'}</button>`;
+  if (es.some(x => x.path.length)) h += '<button data-a="para">Parar</button>'; if (um) h += '<button data-a="divide">Dividir</button>';
+  if (S.a.some(x => x !== e && x.o === e.o && x.c === e.c && x.k === e.k && !x.path.length && !x.voo) && !e.path.length && !e.voo) h += '<button data-a="une">Unir aqui</button>';
+  return h + '</div><p class="sub">Botão direito no mapa também dá a ordem. Shift+clique seleciona vários.</p>';
+}
+function painelProv(c) {
+  const q = M.cs[c], t = TERR[q.ter]; if (q.agua) return `<div class="cab"><div><h2>Mar aberto</h2><div class="sub">Tropas terrestres embarcam sozinhas ao cruzar.</div></div><button data-a="fecha" aria-label="Fechar">×</button></div>`;
+  const p = S.p[c], meu = p.o === S.eu, v = vis.has(c);
+  let h = `<div class="cab"><div><h2>${esc(q.nome)}</h2><div class="sub">${nac(p.o)}${meu ? '' : ` (${ROT[S.st[S.eu][p.o]].toLowerCase()})`}</div></div><button data-a="fecha" aria-label="Fechar">×</button></div><div class="kv"><span>Terreno</span><span>${t.nome}, defesa +${Math.round((t.def - 1) * 100)}%</span><span>Influência</span><span>${q.val}</span>`;
+  if (v) h += `<span>Guarnição local</span><span>${Math.round(p.gar)} de ${garMax(q)}</span>`; 
+  if (meu || amigo(S.eu, p.o)) { const r = producao(p); h += `<span>Moral</span><span>${Math.round(p.mor)}%</span><span>Produção por hora</span><span style="text-align:right">${Object.keys(r).map(k => `${Math.round(r[k])} ${REC[k].toLowerCase()}`).join('<br>')}</span>`; }
+  const eds = Object.keys(ED).filter(b => p.ed[b]).map(b => ED[b].nome + (ED[b].max > 1 ? ' ' + p.ed[b] : '')).join(', '); if (eds && v) h += `<span>Instalações</span><span style="text-align:right">${eds}</span>`; h += '</div>';
+  if (meu && !p.sup) h += '<p class="sub" style="color:#ffc9a0">Isolada da capital: produz só 25% e não treina tropas.</p>';
+  if (!meu) { if (S.st[S.eu][p.o] === PAZ) h += `<div class="acoes"><button class="mal" data-a="guerra" data-x="${p.o}">Declarar guerra a ${NP(p.o)}</button></div>`; return h; }
+  if (p.fila.length) { h += '<h3>Em treinamento</h3>'; p.fila.forEach((f, i) => { const tt = UN[f.t].h / (1 + .15 * p.ed.ind); h += `<div class="item">${svg(f.t)}<b>${UN[f.t].nome}</b><small>${i ? 'na fila' : Math.ceil(f.r) + 'h restantes'}</small><button data-a="canct" data-x="${i}" aria-label="Cancelar">×</button></div>${i ? '' : `<div class="barra"><i style="width:${Math.max(0, 100 - f.r / tt * 100)}%"></i></div>`}`; }); }
+  if (p.obra) h += `<h3>Em obra</h3>${ED[p.obra.b].nome}, ${Math.ceil(p.obra.r)}h restantes<div class="barra"><i style="width:${100 - p.obra.r / ED[p.obra.b].h * 100}%"></i></div>`;
+  h += '<h3>Treinar</h3>'; for (const u in UN) { const m = impedeUnidade(p, u); if (u === 'nav' && !q.costa) continue; h += `<div class="item" title="${UN[u].desc} Custo: ${custoTxt(UN[u].custo)}">${svg(u)}<b>${UN[u].nome}</b><small class="${m ? 'mot' : ''}">${m && m !== 'Recursos insuficientes' ? m : custoTxt(UN[u].custo)}</small><button data-a="treina" data-x="${u}" ${m ? 'disabled' : ''} aria-label="Treinar ${UN[u].nome}">+</button></div>`; }
+  h += '<h3>Construir</h3>'; for (const b in ED) { if (ED[b].costa && !q.costa) continue; const m = impedeObra(p, b), mx = p.ed[b] >= ED[b].max; h += `<div class="item sv"><b>${ED[b].nome}${ED[b].max > 1 && !mx ? ` ${p.ed[b] + 1}` : ''}</b><small>${mx ? 'Completa' : `${ED[b].desc}. ${custoTxt(custoEd(p, b))}`}</small><button data-a="obra" data-x="${b}" ${m ? 'disabled' : ''}>Erguer</button></div>`; }
+  return h;
+}
+function pintaJanela() {
+  const j = $('#jan'); j.hidden = !janela; if (!janela) { j._h = ''; return; } const fecha = '<button data-a="fechaj" aria-label="Fechar">×</button>'; let h = '';
+  const n = S.n[S.eu];
+  if (janela.t === 'pesquisa') {
+    h = `<div class="jan"><div class="cab"><div><h2>Pesquisa</h2><div class="sub">${n.pesq ? `Em andamento: ${TEC[n.pesq.t].nome}, ${Math.ceil(n.pesq.r)}h restantes` : 'O laboratório está livre. Uma pesquisa por vez.'}</div></div>${fecha}</div><div class="tecs">`;
+    for (const t in TEC) { const d = TEC[t], m = impedePesquisa(S.eu, t), at = n.pesq && n.pesq.t === t; h += `<div class="tec ${n.tec[t] ? 'ok' : ''}"><b>${d.nome}</b><p>${d.desc}.</p>${n.tec[t] ? '<span>Concluída</span>' : at ? `<div class="barra"><i style="width:${100 - n.pesq.r / d.h * 100}%"></i></div>` : `<span class="sub">${num(d.custo)} dinheiro, ${d.h}h${m.startsWith('Requer') ? '<br>' + m : ''}</span><button data-a="pesq" data-x="${t}" ${m ? 'disabled' : ''}>Pesquisar</button>`}</div>`; } h += '</div></div>';
+  } else if (janela.t === 'diplomacia') {
+    h = `<div class="jan"><div class="cab"><div><h2>Diplomacia</h2><div class="sub">Vence quem controlar ${META * 100}% da influência mundial.</div></div>${fecha}</div>`;
+    for (const p of S.ped) h += `<div class="item sv"><b>${nac(p.de)} ${p.tipo === 'paz' ? 'propõe paz' : 'oferece aliança'}</b><span class="qt" style="grid-column:-2/-1"><button class="ac" data-a="aceita" data-x="${p.de}">Aceitar</button><button data-a="recusa" data-x="${p.de}">Recusar</button></span></div>`;
+    h += '<table><tr><th>Nação</th><th>Influência</th><th>Força</th><th>Opinião</th><th>Situação</th><th></th></tr>'; const pm = poderNacao(S.eu) + 1;
+    for (const o of [...NACOES.keys()].sort((a, b) => influencia(b) - influencia(a))) {
+      const v = S.n[o].vivo, eu = o === S.eu, st = S.st[S.eu][o], raz = poderNacao(o) / pm, gs = guerras(o).filter(x => x !== S.eu).map(NP);
+      h += `<tr class="${v ? '' : 'morto'}"><td>${nac(o)}</td><td>${(influencia(o) * 100).toFixed(0)}%</td><td>${eu ? '' : v ? raz > 1.25 ? 'Maior' : raz < .8 ? 'Menor' : 'Parecida' : ''}</td><td>${eu || !v ? '' : Math.round(S.rel[o][S.eu])}</td><td>${eu ? 'Você' : v ? `<span class="st${st}">${ROT[st]}</span>` : 'Eliminada'}${v && !eu && gs.length ? `<br><span class="sub">em guerra com ${gs.join(', ')}</span>` : ''}</td><td><div class="acoes">${eu || !v ? '' : (st === PAZ ? `<button data-a="alia" data-x="${o}">Propor aliança</button><button class="mal" data-a="guerra" data-x="${o}">Guerra</button>` : st === GUERRA ? `<button data-a="paz" data-x="${o}">Propor paz</button>` : `<button data-a="rompe" data-x="${o}">Romper</button>`) + (st !== GUERRA ? `<button data-a="doa" data-x="${o}" ${n.rec.din < 1000 ? 'disabled' : ''}>Doar 1.000</button>` : '')}</div></td></tr>`;
+    } h += '</table></div>';
+  } else if (janela.t === 'mercado') {
+    h = `<div class="jan p"><div class="cab"><div><h2>Mercado</h2><div class="sub">Lotes de ${num(MERCADO.lote)}. Vender rende pouco; serve para girar excedente.</div></div>${fecha}</div><table><tr><th>Recurso</th><th>Estoque</th><th></th></tr>`;
+    for (const k in MERCADO.venda) { const v = MERCADO.lote * MERCADO.venda[k], c = MERCADO.lote * MERCADO.compra[k]; h += `<tr><td>${REC[k]}</td><td>${num(n.rec[k])}</td><td><div class="acoes"><button data-a="vende" data-x="${k}" ${n.rec[k] < MERCADO.lote ? 'disabled' : ''}>Vender por ${num(v)}</button><button data-a="compra" data-x="${k}" ${n.rec.din < c ? 'disabled' : ''}>Comprar por ${num(c)}</button></div></td></tr>`; }
+    h += '</table></div>';
+  } else if (janela.t === 'ajuda') {
+    h = `<div class="jan"><div class="cab"><h2>Como jogar</h2>${fecha}</div><h3>Objetivo</h3>Controle ${META * 100}% da influência do mundo. Capitais valem 10, cidades 5, as demais províncias 1.<h3>Controles</h3><div class="kv" style="grid-template-columns:auto 1fr;gap:7px 16px"><span><kbd>Clique</kbd></span><span>Seleciona exército ou província. <kbd>Shift</kbd> junta vários.</span><span><kbd>Botão direito</kbd></span><span>Manda mover ou atacar</span><span><kbd>Arrastar</kbd> <kbd>Roda</kbd></span><span>Move e aproxima o mapa (ou <kbd>W A S D</kbd>)</span><span><kbd>Espaço</kbd> <kbd>1</kbd>–<kbd>4</kbd></span><span>Pausa e velocidade</span><span><kbd>H</kbd> <kbd>Esc</kbd></span><span>Vai à capital, cancela</span></div>
+    <h3>Suprimento é tudo</h3>Cada província precisa de um caminho até a sua capital, por terra ou entre dois portos. Áreas riscadas no mapa estão isoladas: produzem 25% e suas tropas lutam pela metade. Cerque o inimigo em vez de bater de frente.<h3>Combate</h3>Infantaria defende bem, blindados atacam, artilharia e fragatas bombardeiam a província vizinha quando paradas. Montanha, cidade e fortificação protegem o defensor. Atacar vindo do mar custa 35% do dano. Acima de 10 unidades juntas, cada unidade extra rende metade.<h3>Diplomacia</h3>Declarar guerra irrita todo mundo, e os aliados do alvo entram na briga. Doações melhoram a opinião.<h3>Letras no mapa</h3>F fortificação, I indústria, A base aérea, P porto.</div>`;
+  } else if (janela.t === 'menu') h = `<div class="jan p"><div class="cab"><div><h2>Menu</h2><div class="sub">O jogo salva sozinho a cada dia. Mundo nº ${S.semente}, ${DIFIC[S.dif].nome}.</div></div>${fecha}</div><div class="acoes" style="flex-direction:column"><button data-a="salva">Salvar agora</button><button data-a="exporta">Salvar em arquivo</button><button data-a="importa">Abrir arquivo salvo</button><button data-a="som">Som: ${som ? 'ligado' : 'desligado'}</button><button data-a="tela">Tela cheia</button><button class="mal" data-a="novo">Sair para a tela inicial</button></div></div>`;
+  else if (janela.t === 'conf') h = `<div class="jan p"><h2>Declarar guerra a ${NACOES[janela.o].nome}?</h2><p>${NACOES.map((_, i) => i).filter(i => i !== S.eu && S.st[janela.o][i] === ALIANCA).map(NP).join(', ') ? 'Os aliados dela também entram: ' + NACOES.map((_, i) => i).filter(i => i !== S.eu && S.st[janela.o][i] === ALIANCA).map(NP).join(', ') + '.' : 'Ela não tem aliados no momento.'} A opinião das outras nações sobre você vai cair.</p><div class="acoes"><button class="mal" data-a="guerraok">Declarar guerra</button><button data-a="fechaj">Cancelar</button></div></div>`;
+  else if (janela.t === 'fim') h = `<div class="jan p"><h2>${S.fim.venceu ? 'O mundo é seu' : S.fim.quem < 0 ? 'Sua nação caiu' : `${NP(S.fim.quem)} venceu`}</h2><p>${S.fim.venceu ? `${NACOES[S.eu].nome} controla metade da influência mundial.` : S.fim.quem < 0 ? 'Não restou nenhuma província sob seu comando.' : 'Outra nação chegou antes a metade da influência mundial.'}</p><div class="kv"><span>Duração</span><span>${Math.ceil(S.t / 24)} dias</span><span>Unidades inimigas destruídas</span><span>${n.mortes}</span><span>Unidades perdidas</span><span>${n.perdas}</span></div><div class="acoes"><button class="ac" data-a="novo">Jogar de novo</button><button data-a="fechaj">Ver o mapa</button></div></div>`;
+  poe(j, h);
+}
+function pintaInicio() {
+  $('#ini').hidden = false; const tem = guarda.le(SALVO);
+  poe($('#ini'), `<div class="jan"><h1>Meridiano<br>Partido</h1><p>Seis nações, um arquipélago em disputa. Produza, pesquise, negocie e corte o suprimento inimigo até dominar metade do mundo.</p>${tem ? '<div class="acoes" style="margin-bottom:16px"><button class="ac" data-a="continua">Continuar partida</button></div>' : ''}<label>Sua nação</label><div class="nac">${NACOES.map((x, i) => `<button data-a="nac" data-x="${i}" class="${ini.eu === i ? 'on' : ''}">${nac(i)}</button>`).join('')}</div><label>Dificuldade</label><div class="dif">${Object.keys(DIFIC).map(d => `<button data-a="dif" data-x="${d}" class="${ini.dif === d ? 'on' : ''}">${DIFIC[d].nome}</button>`).join('')}</div><label>Mundo nº<input type="number" id="sem" min="1" max="999999" value="${ini.semente}"></label><button data-a="sorteia">Sortear outro</button><div class="acoes"><button class="${tem ? '' : 'ac'}" data-a="comeca">Começar partida</button><button data-a="importa">Abrir arquivo</button></div></div>`);
+}
+function abreInicio() { S = null; rodando = false; janela = null; sel = []; selP = null; $('#topo').hidden = $('#lado').hidden = $('#dica').hidden = true; $('#jan').hidden = true; poe($('#feed'), ''); chaveDono = ''; M = geraMundo(ini.semente); preparaMapa(); cam.z = 0; cam.x = LARG / 2 - 260 / Math.max(.5, LW / LARG); cam.y = ALT / 2; limita(); pintaInicio(); }
+function entra() { rodando = true; vel = 0; ult = 1; janela = null; sel = []; selP = null; logVisto = S.log.length ? S.log.at(-1) : null; $('#ini').hidden = true; $('#topo').hidden = false; chaveDono = ''; preparaMapa(); foco(S.n[S.eu].vivo ? S.n[S.eu].cap : 0, 1.3); passoDica(); if (S.fim) janela = { t: 'fim' }; }
+const DICAS = [
+  ['Você começa pausado', 'Clique na sua capital (a estrela) para ver o que ela produz.', () => selP !== null && S.p[selP] && S.p[selP].o === S.eu],
+  ['Treine tropas', 'Use o + ao lado de uma unidade. Infantaria é um bom começo.', () => doDono(S.eu).some(p => p.fila.length)],
+  ['Comece uma pesquisa', 'Abra Pesquisa no topo e escolha algo. “Economia de guerra” se paga rápido.', () => S.n[S.eu].pesq || Object.keys(S.n[S.eu].tec).length],
+  ['Mova um exército', 'Selecione uma ficha de contorno branco e clique com o botão direito numa província sua.', () => S.a.some(e => e.o === S.eu && e.path.length)],
+  ['Solte o relógio', 'Espaço inicia e pausa. Nos primeiros dias, fortaleça a fronteira: a paz não dura.', () => vel > 0],
+];
+let dica = 0; function passoDica() { dica = S.t > 7 ? 99 : 0; }
+function pintaDica() { while (DICAS[dica] && DICAS[dica][2]()) dica++; const d = DICAS[dica]; $('#dica').hidden = !d; if (d) poe($('#dica'), `<h3>${d[0]}</h3><p>${d[1]}</p><button data-a="semdica">Dispensar dicas</button>`); }
+
+/* ---------- ações ---------- */
+let logVisto = null, ordemGuerra = null;
+const fala = r => { if (r && r.erro) avisa(r.erro); else if (r && r.ok) toca('ordem'); };
+function ordena(c) {
+  const es = sel.map(acha).filter(e => e && e.o === S.eu); if (!es.length) return; modo = false; cv.classList.remove('ordem');
+  for (const e of es) { const r = mover(e, c); if (r.guerra !== undefined) { ordemGuerra = { ids: es.map(x => x.id), c }; janela = { t: 'conf', o: r.guerra }; break; } fala(r); } painel(); pintaJanela();
+}
+function salva(quieto) { const ok = guarda.poe(SALVO, salvar()); if (!quieto || !ok) avisa(ok ? 'Partida salva.' : 'O navegador não deixou salvar. Use “Salvar em arquivo”.'); }
+function poeVel(v) { if (S.fim) v = 0; if (v) ult = v; vel = v; }
+const ACAO = {
+  fecha() { sel = []; selP = null; repart = null; }, fechaj() { janela = null; ordemGuerra = null; }, ir(x) { foco(+x, Math.max(cam.z, 1.2)); selP = +x; sel = []; },
+  pesquisa() { janela = { t: 'pesquisa' }; }, diplomacia() { janela = { t: 'diplomacia' }; }, ajuda() { janela = { t: 'ajuda' }; }, mercado() { janela = { t: 'mercado' }; }, vende(x) { fala(negocia(S.eu, x, -1)); }, compra(x) { fala(negocia(S.eu, x, 1)); }, menu() { janela = { t: 'menu' }; },
+  treina(x) { fala(treina(S.p[selP], x)); }, canct(x) { cancelaTreino(S.p[selP], +x); }, obra(x) { fala(constroi(S.p[selP], x)); }, pesq(x) { fala(pesquisa(S.eu, x)); },
+  ordem() { modo = !modo; cv.classList.toggle('ordem', modo); }, para() { for (const e of sel.map(acha)) if (e && !e.voo) { e.path = []; e.pr = 0; junta(e); } }, une() { const e = acha(sel[0]); if (e) unir(e); },
+  divide() { const e = acha(sel[0]); repart = {}; for (const t in e.u) repart[t] = Math.floor(e.u[t].n / 2); }, cancdiv() { repart = null; },
+  'q-'(x) { repart[x] = Math.max(0, (repart[x] || 0) - 1); }, 'q+'(x) { repart[x] = Math.min(acha(sel[0]).u[x].n, (repart[x] || 0) + 1); },
+  destaca() { const n = dividir(acha(sel[0]), repart); if (n) { sel = [n.id]; repart = null; } else avisa('Deixe ao menos uma unidade em cada lado.'); },
+  guerra(x) { janela = { t: 'conf', o: +x }; }, guerraok() { declaraGuerra(S.eu, janela.o); toca('perigo'); janela = null; const o = ordemGuerra; ordemGuerra = null; if (o) { sel = o.ids.filter(acha); ordena(o.c); } },
+  paz(x) { x = +x; if (aceitaPaz(x, S.eu)) fazPaz(S.eu, x); else avisa(`${NP(x)} recusou a paz por enquanto.`); },
+  alia(x) { x = +x; if (!aceitaAlianca(x, S.eu)) avisa(`${NP(x)} recusou. Melhore a opinião dela sobre você.`); else if (guerras(S.eu).some(g => S.st[g][x] === ALIANCA)) avisa('Ela é aliada de um inimigo seu.'); else fazAlianca(S.eu, x); },
+  rompe(x) { rompeAlianca(S.eu, +x); }, doa(x) { if (presente(S.eu, +x)) toca('bom'); },
+  aceita(x) { x = +x; const p = S.ped.find(p => p.de === x); S.ped = S.ped.filter(q => q !== p); if (p.tipo === 'paz' && S.st[S.eu][x] === GUERRA) fazPaz(S.eu, x); else if (p.tipo === 'alianca' && S.st[S.eu][x] === PAZ) { if (guerras(S.eu).some(g => S.st[g][x] === ALIANCA)) avisa('Ela é aliada de um inimigo seu.'); else fazAlianca(S.eu, x); } }, recusa(x) { S.ped = S.ped.filter(q => q.de !== +x); },
+  salva() { salva(); }, exporta() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([salvar()], { type: 'application/json' })); a.download = `meridiano-dia-${Math.ceil(S.t / 24)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, importa() { $('#arq').click(); },
+  som() { som = !som; guarda.poe(SALVO + '-som', som ? '1' : '0'); }, tela() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => avisa('Use F11 para tela cheia.')); },
+  novo() { if (!S.fim) salva(true); abreInicio(); }, semdica() { dica = 99; },
+  nac(x) { ini.eu = +x; }, dif(x) { ini.dif = x; }, sorteia() { ini.semente = 1 + Math.floor(Math.random() * 9999); M = geraMundo(ini.semente); preparaMapa(); },
+  comeca() { novoJogo(ini); entra(); }, continua() { try { carregar(guarda.le(SALVO)); entra(); } catch { avisa('A partida salva está corrompida. Comece outra.'); abreInicio(); } },
+};
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-a],[data-v]'); if (!b) { if (ev.target.id === 'jan' && janela) { ACAO.fechaj(); pintaJanela(); } return; } prensa = false; if (b.dataset.v !== undefined) poeVel(+b.dataset.v); else ACAO[b.dataset.a](b.dataset.x); atualiza(); });
+document.addEventListener('change', ev => { if (ev.target.id === 'sem') { ini.semente = Math.max(1, Math.min(999999, Math.floor(+ev.target.value) || 1)); M = geraMundo(ini.semente); preparaMapa(); pintaInicio(); } });
+$('#arq').addEventListener('change', async ev => { const f = ev.target.files[0]; ev.target.value = ''; if (!f) return; try { carregar(await f.text()); entra(); atualiza(); } catch { avisa('Esse arquivo não é uma partida válida.'); } });
+function atualiza() { if (S && rodando) { painel(); pintaJanela(); pintaDica(); } else if (!$('#ini').hidden) pintaInicio(); }
+
+/* ---------- ponteiro e teclado ---------- */
+const dedos = new Map(); let moveu = 0, pinca = 0;
+function provEm(x, y) { const w = mundo(x, y); cx.setTransform(1, 0, 0, 1, 0, 0); const l = M.cs.map(c => [Math.hypot(c.x - w.x, c.y - w.y), c.id]).sort((a, b) => a[0] - b[0]).slice(0, 7); const a = l.find(q => cx.isPointInPath(paths[q[1]], w.x, w.y)); return a ? a[1] : null; }
+function fichaEm(x, y) { const w = mundo(x, y); return fichas.filter(f => Math.abs(f.x - w.x) < f.w / 2 && Math.abs(f.y - w.y) < f.h / 2).at(-1); }
+cv.addEventListener('pointerdown', ev => { cv.setPointerCapture(ev.pointerId); dedos.set(ev.pointerId, [ev.clientX, ev.clientY]); if (dedos.size === 1) moveu = 0; pinca = 0; });
+cv.addEventListener('pointermove', ev => {
+  const d = dedos.get(ev.pointerId); if (!d) return; const dx = ev.clientX - d[0], dy = ev.clientY - d[1]; moveu += Math.abs(dx) + Math.abs(dy); dedos.set(ev.pointerId, [ev.clientX, ev.clientY]);
+  if (dedos.size === 2) { const [a, b] = [...dedos.values()], q = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinca) zoom((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, q / pinca); pinca = q; return; }
+  if (moveu > 5) { cv.classList.add('arr'); cam.x -= dx / cam.z; cam.y -= dy / cam.z; limita(); sujo = true; }
+});
+const solta = ev => { if (!dedos.delete(ev.pointerId)) return; cv.classList.remove('arr'); if (ev.type === 'pointercancel' || moveu > 5 || !S || !rodando || dedos.size) return;
+  const c = provEm(ev.clientX, ev.clientY); if (c === null) return;
+  if (ev.button === 2 || modo) { ordena(c); return; }
+  repart = null; const f = fichaEm(ev.clientX, ev.clientY);
+  if (f) { if (ev.shiftKey && f.e.o === S.eu && sel.every(i => acha(i) && acha(i).o === S.eu)) sel = sel.includes(f.e.id) ? sel.filter(i => i !== f.e.id) : [...sel, f.e.id]; else if (sel.length === 1 && sel[0] === f.e.id) { sel = []; selP = f.e.c; } else { sel = [f.e.id]; selP = null; } } else { sel = []; selP = c; }
+  atualiza();
+};
+cv.addEventListener('pointerup', solta); cv.addEventListener('pointercancel', solta); cv.addEventListener('contextmenu', ev => ev.preventDefault());
+function zoom(x, y, f) { const a = mundo(x, y); cam.z *= f; cam.z = Math.max(zMin(), Math.min(4, cam.z)); const b = mundo(x, y); cam.x += a.x - b.x; cam.y += a.y - b.y; limita(); sujo = true; }
+cv.addEventListener('wheel', ev => { ev.preventDefault(); zoom(ev.clientX, ev.clientY, Math.exp(-ev.deltaY * (ev.deltaMode ? .05 : .0014))); }, { passive: false });
+const teclas = new Set();
+addEventListener('keydown', ev => { if (!S || !rodando || ev.target.tagName === 'INPUT' || ev.ctrlKey || ev.metaKey) return; const k = ev.key.toLowerCase();
+  if (k === ' ') { ev.preventDefault(); if (!ev.repeat) poeVel(vel ? 0 : ult); } else if ('1234'.includes(k)) poeVel([1, 2, 5, 10][k - 1]); else if (k === 'h') { foco(S.n[S.eu].cap, 1.3); } else if (k === 'escape') { if (janela) ACAO.fechaj(); else if (modo) ACAO.ordem(); else ACAO.fecha(); } else { teclas.add(k); return; } atualiza(); });
+addEventListener('keyup', ev => { teclas.delete(ev.key.toLowerCase()); if (ev.key === ' ' && S && rodando) ev.preventDefault(); }); addEventListener('blur', () => teclas.clear());
+addEventListener('resize', tamanho);
+
+/* ---------- laço principal ---------- */
+let tAnt = performance.now(), tUi = 0, diaSalvo = 0;
+const SEG_HORA = 2; // segundos reais por hora de jogo em 1×
+function quadro(t) {
+  const dt = Math.min(.1, (t - tAnt) / 1000); tAnt = t;
+  const mv = 620 * dt / cam.z, tx = (teclas.has('d') || teclas.has('arrowright')) - (teclas.has('a') || teclas.has('arrowleft')), ty = (teclas.has('s') || teclas.has('arrowdown')) - (teclas.has('w') || teclas.has('arrowup')); if (tx || ty) { cam.x += tx * mv; cam.y += ty * mv; limita(); sujo = true; }
+  if (S && rodando) {
+    if (vel && !janela && !S.fim) passo(dt * vel / SEG_HORA);
+    const i = S.log.indexOf(logVisto), novos = S.log.slice(i + 1); if (novos.length) { logVisto = S.log.at(-1); if (novos.some(x => x.tipo === 'perigo')) toca('perigo'); else if (novos.some(x => x.tipo === 'bom')) toca('bom'); }
+    if (S.fim && vel) { vel = 0; janela = { t: 'fim' }; toca(S.fim.venceu ? 'bom' : 'perigo'); atualiza(); }
+    const d = Math.floor(S.t / 24); if (d !== diaSalvo) { diaSalvo = d; if (vel && !S.fim) salva(true); }
+    if (t - tUi > 250) { tUi = t; atualiza(); }
+  }
+  pinta(dt); requestAnimationFrame(quadro);
+}
+tamanho(); abreInicio(); requestAnimationFrame(quadro);
+</script></body></html>
